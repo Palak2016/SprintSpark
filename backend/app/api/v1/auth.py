@@ -13,8 +13,9 @@ from app.core.company_access import (
 )
 from app.core.database import get_db
 from app.core.security import verify_password, get_password_hash, create_access_token
+from app.core.tech_stack import TECH_STACK_OPTIONS
 from app.core.tenancy import MANAGER_ROLES
-from app.core.dependencies import get_authenticated_user
+from app.core.dependencies import get_authenticated_user, get_current_user
 from app.models.company import Company
 from app.models.company_access import (
     CompanyAdmin,
@@ -33,6 +34,7 @@ from app.schemas.auth import (
     UserLogin,
     UserOut,
     UserSignup,
+    SkillsUpdate,
 )
 from app.services.email_verification import (
     send_account_exists_notice,
@@ -47,6 +49,11 @@ GENERIC_OTP_MESSAGE = (
     "sent to your email address."
 )
 INVALID_INVITATION = "This invitation is invalid or has expired."
+
+
+@router.get("/tech-stack-options")
+def get_tech_stack_options():
+    return {"options": list(TECH_STACK_OPTIONS)}
 
 
 def user_workspaces(user: User, admin_ids: list[int]) -> list[str]:
@@ -216,6 +223,7 @@ def signup(data: UserSignup, request: Request, db: Session = Depends(get_db)):
         company_name=company.name,
         company_id=company.id,
         designation=data.designation,
+        skills=", ".join(data.skills),
         approval_status=approval_status,
         avatar_url=f"https://api.dicebear.com/7.x/initials/svg?seed={data.full_name}"
     )
@@ -297,4 +305,16 @@ def get_me(
     current_user: User = Depends(get_authenticated_user),
     db: Session = Depends(get_db),
 ):
+    return user_out(db, current_user)
+
+
+@router.patch("/me/skills", response_model=UserOut)
+def update_my_skills(
+    data: SkillsUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    current_user.skills = ", ".join(data.skills)
+    db.commit()
+    db.refresh(current_user)
     return user_out(db, current_user)

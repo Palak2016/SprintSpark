@@ -1,6 +1,7 @@
 import re
 from typing import Literal, Optional
 from pydantic import BaseModel, EmailStr, Field, ConfigDict, field_validator, model_validator
+from app.core.tech_stack import normalize_tech_stack
 from app.schemas.timestamps import UTCDateTime
 
 # E.164: "+", country code, then the number; 8-15 digits in total.
@@ -79,10 +80,16 @@ class SignupDetails(BaseModel):
 class UserSignup(SignupDetails):
     full_name: str = Field(..., min_length=2, max_length=100)
     email: EmailStr
+    skills: list[str] = Field(..., min_length=1, max_length=20)
     phone_number: Optional[str] = None
     password: str = Field(..., min_length=8, max_length=128)
     role: Literal["EMPLOYEE", "MANAGER", "ADMIN"] = "EMPLOYEE"
     otp_code: str = Field(..., min_length=6, max_length=6, pattern=r"^\d{6}$")
+
+    @field_validator("skills")
+    @classmethod
+    def validate_skills(cls, value):
+        return normalize_tech_stack(value)
 
     @field_validator("phone_number", mode="before")
     @classmethod
@@ -124,6 +131,15 @@ class UserLogin(BaseModel):
     password: str
 
 
+class SkillsUpdate(BaseModel):
+    skills: list[str] = Field(..., min_length=1, max_length=20)
+
+    @field_validator("skills")
+    @classmethod
+    def validate_skills(cls, value):
+        return normalize_tech_stack(value)
+
+
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -135,6 +151,7 @@ class UserOut(BaseModel):
     role: str
     company_name: Optional[str] = None
     designation: Optional[str] = None
+    skills: Optional[str] = None
     approval_status: str
     approval_reviewed_at: Optional[UTCDateTime] = None
     approval_notes: Optional[str] = None

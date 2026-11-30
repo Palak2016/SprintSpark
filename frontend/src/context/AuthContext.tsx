@@ -18,6 +18,7 @@ import {
 interface SignupData {
   full_name: string;
   email: string;
+  skills: string[];
   phone_number?: string;
   password: string;
   role: 'ADMIN' | 'EMPLOYEE' | 'MANAGER';

@@ -1,9 +1,10 @@
 
 import React, { useState } from 'react';
 import type { LeaveRequest } from '../../types';
+import type { LeaveReviewRecommendation } from '../../types';
 import { api } from '../../services/api';
 import { formatIndianDate } from '../../utils/date';
-import { IconCalendarDays, IconCheckCircle2, IconClock, IconMessageSquareText, IconSpinner, IconXCircle } from '../../icons';
+import { IconCalendarDays, IconCheckCircle2, IconClipboardCheck, IconClock, IconMessageSquareText, IconSpinner, IconXCircle } from '../../icons';
 
 interface LeaveApprovalCardProps {
   request: LeaveRequest;
@@ -17,6 +18,9 @@ export const LeaveApprovalCard: React.FC<LeaveApprovalCardProps> = ({
   const [decisionNotes, setDecisionNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [recommendation, setRecommendation] = useState<LeaveReviewRecommendation | null>(null);
+  const [isReviewing, setIsReviewing] = useState(false);
+  const [recommendationError, setRecommendationError] = useState('');
 
   const isPending = request.status === 'PENDING';
 
@@ -43,6 +47,21 @@ export const LeaveApprovalCard: React.FC<LeaveApprovalCardProps> = ({
       setError(message);
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleReview = async () => {
+    if (isReviewing || isSubmitting) return;
+    setIsReviewing(true);
+    setRecommendationError('');
+    try {
+      setRecommendation(await api.getLeaveReviewRecommendation(request.id));
+    } catch (err: unknown) {
+      setRecommendationError(
+        err instanceof Error ? err.message : 'Could not review this leave request.',
+      );
+    } finally {
+      setIsReviewing(false);
     }
   };
 
@@ -217,6 +236,65 @@ export const LeaveApprovalCard: React.FC<LeaveApprovalCardProps> = ({
           )}
         </div>
       )}
+
+      <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
+        <button
+          type="button"
+          onClick={() => void handleReview()}
+          disabled={isReviewing || isSubmitting}
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-violet-400/20 bg-violet-500/10 px-3 py-2.5 text-xs font-semibold text-violet-200 transition-colors hover:bg-violet-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isReviewing ? (
+            <IconSpinner className="h-4 w-4 animate-spin" />
+          ) : (
+            <IconClipboardCheck className="h-4 w-4" />
+          )}
+          {isReviewing ? 'Reviewing workload…' : 'Review request'}
+        </button>
+
+        {recommendationError && (
+          <p role="alert" className="rounded-lg border border-rose-400/20 bg-rose-400/10 px-3 py-2 text-xs text-rose-300">
+            {recommendationError}
+          </p>
+        )}
+
+        {recommendation && (
+          <div className={`rounded-xl border p-3 ${
+            recommendation.recommendation === 'APPROVE'
+              ? 'border-emerald-400/20 bg-emerald-400/10'
+              : 'border-amber-400/20 bg-amber-400/10'
+          }`}>
+            <p className={`text-xs font-semibold ${
+              recommendation.recommendation === 'APPROVE' ? 'text-emerald-200' : 'text-amber-200'
+            }`}>
+              {recommendation.recommendation === 'APPROVE'
+                ? 'Recommendation: Approve'
+                : 'Recommendation: Review coverage before deciding'}
+            </p>
+            <p className="mt-1 text-[11px] leading-5 text-[#E1D9EF]">
+              {recommendation.summary}
+            </p>
+            <p className="mt-2 text-[10px] text-[#C5BDD5]">
+              {recommendation.requested_workdays} requested workday(s) · {recommendation.open_task_count} open task(s) · {recommendation.remaining_hours}h remaining · {recommendation.high_priority_due_tasks} high/critical due task(s)
+            </p>
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-[10px] leading-4 text-[#D8D0E7]">
+              {recommendation.reasons.map((reason) => <li key={reason}>{reason}</li>)}
+            </ul>
+            {recommendation.project_coverage.length > 0 && (
+              <div className="mt-2 space-y-1 border-t border-white/10 pt-2">
+                {recommendation.project_coverage.map((project) => (
+                  <p key={project.project_id} className="text-[10px] leading-4 text-[#C5BDD5]">
+                    {project.project_name}: {project.open_tasks} open task(s), {project.available_teammates} teammate(s) not on approved leave, {project.overlapping_pending_leaves} overlapping pending leave request(s).
+                  </p>
+                ))}
+              </div>
+            )}
+            <p className="mt-2 text-[9px] leading-4 text-[#A99FBC]">
+              Workload guidance only. Check leave policy and employee circumstances; the final decision is yours.
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

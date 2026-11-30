@@ -503,6 +503,7 @@ def submit_daily_update(
         is_blocked=data.is_blocked,
         blocker_notes=data.blocker_notes,
         update_notes=data.update_notes,
+        github_commit_url=data.github_commit_url,
         date=data.date or date.today(),
     )
 

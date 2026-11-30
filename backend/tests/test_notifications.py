@@ -196,6 +196,7 @@ def test_daily_update_notifies_project_manager(
             "task_id": task["id"],
             "progress_pct": task["progress_pct"],
             "update_notes": "Completed the implementation verification.",
+            "github_commit_url": "https://github.com/acme/sprintspark/commit/abcdef1234567890",
         },
     )
     assert update_response.status_code == 201
@@ -213,6 +214,16 @@ def test_daily_update_notifies_project_manager(
         and "implementation verification" in notification["message"]
         and notification["link"] == "/manager/daily-updates"
         for notification in response.json()
+    )
+    manager_updates = client.get(
+        f"/api/v1/daily-updates?project_id={task['project_id']}",
+        headers=_auth(manager_token),
+    )
+    assert manager_updates.status_code == 200
+    assert any(
+        update["github_commit_url"]
+        == "https://github.com/acme/sprintspark/commit/abcdef1234567890"
+        for update in manager_updates.json()
     )
 
 

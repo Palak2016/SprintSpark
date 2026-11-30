@@ -21,10 +21,12 @@ from tests.test_company_portal import PASSWORD, _auth, _mock_email, _user, world
 def _signup(client, monkeypatch, **details):
     _mock_email(monkeypatch)
     email = details.pop("email", f"person.{uuid.uuid4().hex[:8]}@example.com")
+    skills = details.pop("skills", ["Python"])
     otp_fields = {k: v for k, v in details.items() if k != "full_name"}
     sent = client.post("/api/v1/auth/signup/send-otp", json={"email": email, **otp_fields})
     response = client.post("/api/v1/auth/signup", json={
-        "email": email, "full_name": "Test Person", "password": PASSWORD, "otp_code": "123456", **details,
+        "email": email, "full_name": "Test Person", "password": PASSWORD,
+        "skills": skills, "otp_code": "123456", **details,
     })
     return sent, response
 

@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { Logo } from '../components/common/Logo';
 import { AuthShowcase } from '../components/common/AuthShowcase';
+import { TechStackPicker } from '../components/common/TechStackPicker';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import { InvitationPreview } from '../types';
@@ -42,6 +43,10 @@ export const Signup: React.FC = () => {
   const [companyName, setCompanyName] = useState('');
   const [companyCode, setCompanyCode] = useState('');
   const [designation, setDesignation] = useState('');
+  const [techStack, setTechStack] = useState<string[]>([]);
+  const [techStackOptions, setTechStackOptions] = useState<string[]>([]);
+  const [techStackOptionsLoading, setTechStackOptionsLoading] = useState(true);
+  const [techStackOptionsError, setTechStackOptionsError] = useState<string | null>(null);
   const [alsoManager, setAlsoManager] = useState(false);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -79,6 +84,24 @@ export const Signup: React.FC = () => {
   useEffect(() => () => {
     cameraRequestIdRef.current += 1;
     cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    api.getTechStackOptions()
+      .then((options) => {
+        if (active) setTechStackOptions(options);
+      })
+      .catch((error: unknown) => {
+        console.error('Could not load technology options:', error);
+        if (active) setTechStackOptionsError('Technology options could not be loaded. Refresh and try again.');
+      })
+      .finally(() => {
+        if (active) setTechStackOptionsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
   // Invitation links (/signup?invite=...) pre-fill the email and role. The
   // backend re-validates the token, email and role at signup.
@@ -266,6 +289,14 @@ export const Signup: React.FC = () => {
       setProfilePhotoError('Wait for your photo to finish preparing.');
       return;
     }
+    if (techStackOptionsLoading || techStackOptions.length === 0) {
+      setErrorMessage(techStackOptionsError ?? 'Technology options are still loading. Try again shortly.');
+      return;
+    }
+    if (techStack.length === 0) {
+      setErrorMessage('Select at least one technology you work with.');
+      return;
+    }
 
     if (isCreatingCompany && !companyName.trim()) {
       setErrorMessage('Company name is required to create a company.');
@@ -380,6 +411,11 @@ export const Signup: React.FC = () => {
       setErrorMessage('Please enter the 6-digit verification code.');
       return;
     }
+    if (techStack.length === 0) {
+      setErrorMessage('Select at least one technology you work with.');
+      setStep(1);
+      return;
+    }
 
     if (normalizePhone(phoneNumber) === null) {
       setErrorMessage(
@@ -412,6 +448,7 @@ export const Signup: React.FC = () => {
       const createdUser = await signup({
         full_name: fullName.trim(),
         email: email.trim(),
+        skills: techStack,
         ...(normalizePhone(phoneNumber)
           ? { phone_number: normalizePhone(phoneNumber) as string }
           : {}),
@@ -837,6 +874,30 @@ export const Signup: React.FC = () => {
                     />
                   </div>
                 </div>
+
+                <fieldset className="space-y-2 rounded-2xl border border-white/10 bg-white/2.5 p-4">
+                  <legend className="px-1 text-xs font-bold uppercase tracking-[0.12em] text-[#D1D3D6]">
+                    Your technology stack *
+                  </legend>
+                  <p className="text-[11px] leading-5 text-[#AEB4BA]">
+                    Choose the technologies you work with. WorkPilot uses these selections to match you with relevant project tasks.
+                  </p>
+                  {techStackOptions.length > 0 ? (
+                    <TechStackPicker
+                      idPrefix="signup-tech-stack"
+                      options={techStackOptions}
+                      selected={techStack}
+                      onChange={setTechStack}
+                    />
+                  ) : (
+                    <p role="status" className="text-xs text-[#AEB4BA]">
+                      {techStackOptionsLoading ? 'Loading technology options…' : techStackOptionsError}
+                    </p>
+                  )}
+                  {techStack.length === 0 && techStackOptions.length > 0 && (
+                    <p className="text-[11px] text-amber-200">Select at least one option to continue.</p>
+                  )}
+                </fieldset>
 
                 {/* Optional profile photo; saved locally because signup remains backend-free. */}
                 <div className="rounded-2xl border border-white/10 bg-white/2.5 p-3">

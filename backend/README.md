@@ -22,6 +22,11 @@ command below. Existing manager company names are migrated into workspaces;
 records without a known company remain unassigned until they are associated
 with a company.
 
+Daily progress updates require an HTTPS GitHub commit link in the form
+`https://github.com/{owner}/{repository}/commit/{sha}`. The link is saved with
+the update and is visible in update history and daily-update exports. Existing
+updates remain valid without a commit link.
+
 Configure SMTP in `backend/.env`. For Gmail, use an app password rather than
 your regular account password:
 
@@ -43,6 +48,36 @@ Apply database migrations after checkout:
 ```powershell
 alembic upgrade head
 ```
+
+## AI assistant and project-document RAG
+
+The dashboard's floating assistant uses keyword-ranked text chunks for retrieval
+from documents within projects the signed-in user can access, then sends only
+those excerpts with the current question to the configured LLM. Managers and Company Admins
+can upload PDF, DOCX, TXT, or Markdown documents up to 2 MB. Unassigned
+documents are visible to their uploader and the Company Admin; employees can
+retrieve documents only from projects they belong to. PDF uploads require the
+`pypdf` package installed from `requirements.txt`.
+
+Managers can request a project/task draft from uploaded documents. The draft
+is stored until the manager explicitly confirms it; confirmation revalidates
+company membership and creates the project, team, and tasks together. New
+accounts must select technologies from the server-provided tech-stack catalog;
+members can update these selections in Profile & Preferences. Draft task
+assignments are made only when a member's selected technologies cover every
+listed task requirement. The draft adds matched assignees to the team and
+leaves unmatched tasks unassigned for the manager to review. Only designated
+Company Admins can approve pending company membership requests, and
+assistant-generated approval actions also require a separate confirmation in
+the chat. Assistant questions and retrieved document excerpts, plus team names
+and selected technologies used to draft a plan, are sent to the configured LLM
+provider; configure a provider approved for your company's data.
+
+Assistant conversations are saved privately for the signed-in user and scoped
+to the selected project (or to the separate "All projects" context). Use the
+History control to reopen a saved conversation; project history is not shared
+with other project members. Apply the conversation-history migration with
+`alembic upgrade head`.
 
 Start the WorkPilot API from `backend` with `python run_server.py`; it listens
 on `127.0.0.1:8002`. The frontend Vite server proxies `/api` to this port to
@@ -248,6 +283,15 @@ return them as `workspaces`, most specific first):
   (one `company_admins` grant each, checked per company in the URL), but
   belonging to several companies with different project roles needs separate
   accounts for now.
+
+## Leave review recommendations
+
+Managers can use `GET /api/v1/leave-requests/{id}/recommendation` from each
+leave card to review the requester's unfinished assigned work, upcoming
+high-priority deadlines, project teammates, and overlapping approved or pending
+team leave. The result is advisory only and never changes the request status.
+It does not use the leave reason or account for leave balances, public holidays,
+or company-specific notice rules; the manager makes the final decision.
 
 ## Signup paths
 

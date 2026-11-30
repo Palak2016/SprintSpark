@@ -7,7 +7,10 @@
 
 WorkPilot AI is an intelligent project management platform that helps teams plan projects, assign tasks, track progress, manage workforce availability, identify potential delays, and discover workflow automation opportunities. Its Agentic AI system analyzes project data and recommends actionable recovery plans to help teams make better decisions and improve project execution.
 
-For a whole-project walkthrough suitable for a viva, see [WorkPilot AI Viva Guide](./docs/authentication-to-recovery-plan.md).
+For a page-by-page explanation and presentation guide, see the
+[WorkPilot AI Project Deep Dive](./docs/project-deep-dive.md). For the
+authentication-to-recovery code walkthrough, see the
+[Authentication-to-Recovery Guide](./docs/authentication-to-recovery-plan.md).
 
 > **Project Type:** Full-Stack Web Application + Agentic AI  
 > **Development Timeline:** 15 Days (MVP)  

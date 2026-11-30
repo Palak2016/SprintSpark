@@ -1,6 +1,9 @@
 from datetime import date
+import re
 from typing import List, Optional
+from urllib.parse import urlsplit
 from pydantic import BaseModel, Field, ConfigDict
+from pydantic import field_validator
 from app.schemas.auth import UserSimple
 from app.schemas.timestamps import UTCDateTime
 
@@ -33,7 +36,28 @@ class DailyUpdateCreate(BaseModel):
     is_blocked: bool = False
     blocker_notes: Optional[str] = None
     update_notes: str = Field(..., min_length=5, max_length=4000)
+    github_commit_url: str = Field(..., min_length=1, max_length=2048)
     date: Optional[date] = None
+
+    @field_validator("github_commit_url")
+    @classmethod
+    def validate_github_commit_url(cls, value: str) -> str:
+        parsed = urlsplit(value.strip())
+        if (
+            parsed.scheme != "https"
+            or parsed.netloc.lower() != "github.com"
+            or parsed.query
+            or parsed.fragment
+            or not re.fullmatch(
+                r"/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/commit/[0-9a-fA-F]{7,64}/?",
+                parsed.path,
+            )
+        ):
+            raise ValueError(
+                "Provide an HTTPS GitHub commit URL, such as "
+                "https://github.com/owner/repository/commit/abc1234."
+            )
+        return value.strip()
 
 
 class DailyUpdateProgressAnalysisRequest(BaseModel):
@@ -81,6 +105,7 @@ class DailyUpdateOut(BaseModel):
     is_blocked: bool
     blocker_notes: Optional[str] = None
     update_notes: Optional[str] = None
+    github_commit_url: Optional[str] = None
     date: date
     created_at: UTCDateTime
     user: Optional[UserSimple] = None

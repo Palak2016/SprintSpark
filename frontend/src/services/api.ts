@@ -7,6 +7,7 @@ import {
   DailyUpdate,
   AgendaDrift,
   LeaveRequest,
+  LeaveReviewRecommendation,
   RiskAnalysis,
   RiskHistoryItem,
   RiskConfig,
@@ -33,6 +34,11 @@ import {
   ProjectAnalytics,
   PortfolioHealth,
   RecoveryPlannerStatus,
+  AssistantChatResponse,
+  AssistantConversationDetail,
+  AssistantConversationSummary,
+  AssistantDraftResponse,
+  AssistantProjectCreated,
 } from '../types';
 
 const API_BASE = '/api/v1';
@@ -78,8 +84,9 @@ class ApiService {
     endpoint: string,
     options: RequestInit = {}
   ): Promise<T> {
+    const isFormData = options.body instanceof FormData;
     const headers = {
-      'Content-Type': 'application/json',
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
       ...this.getAuthHeader(),
       ...(options.headers || {}),
     };
@@ -265,9 +272,15 @@ class ApiService {
     });
   }
 
+  async getTechStackOptions(): Promise<string[]> {
+    const response = await this.request<{ options: string[] }>('/auth/tech-stack-options');
+    return response.options;
+  }
+
   async signup(data: {
     full_name: string;
     email: string;
+    skills: string[];
     phone_number?: string;
     password: string;
     role: 'ADMIN' | 'EMPLOYEE' | 'MANAGER';
@@ -286,6 +299,64 @@ class ApiService {
 
   async getMe(): Promise<User> {
     return this.request('/auth/me');
+  }
+
+  async updateMySkills(skills: string[]): Promise<User> {
+    return this.request('/auth/me/skills', {
+      method: 'PATCH',
+      body: JSON.stringify({ skills }),
+    });
+  }
+
+  async chatWithAssistant(
+    message: string,
+    projectId?: number,
+    conversationId?: number,
+  ): Promise<AssistantChatResponse> {
+    return this.request('/assistant/chat', {
+      method: 'POST',
+      body: JSON.stringify({
+        message,
+        project_id: projectId,
+        conversation_id: conversationId,
+      }),
+    });
+  }
+
+  async getAssistantConversations(projectId?: number): Promise<AssistantConversationSummary[]> {
+    const query = projectId ? `?project_id=${projectId}` : '';
+    return this.request(`/assistant/conversations${query}`);
+  }
+
+  async getAssistantConversation(conversationId: number): Promise<AssistantConversationDetail> {
+    return this.request(`/assistant/conversations/${conversationId}`);
+  }
+
+  async uploadAssistantDocument(
+    file: File,
+    projectId?: number,
+  ): Promise<{ document_id: number; filename: string; project_id?: number | null; character_count: number }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    const query = projectId ? `?project_id=${projectId}` : '';
+    return this.request(`/assistant/documents${query}`, {
+      method: 'POST',
+      body: formData,
+    });
+  }
+
+  async createAssistantProjectDraft(documentIds: number[]): Promise<AssistantDraftResponse> {
+    return this.request('/assistant/project-drafts', {
+      method: 'POST',
+      body: JSON.stringify(documentIds),
+    });
+  }
+
+  async confirmAssistantProjectDraft(draftId: number): Promise<AssistantProjectCreated> {
+    return this.request('/assistant/project-drafts/confirm', {
+      method: 'POST',
+      body: JSON.stringify({ draft_id: draftId }),
+    });
   }
 
   async previewInvitation(token: string): Promise<InvitationPreview> {
@@ -744,6 +815,7 @@ class ApiService {
     is_blocked: boolean;
     blocker_notes?: string;
     update_notes?: string;
+    github_commit_url: string;
     date?: string;
   }): Promise<DailyUpdate> {
     return this.request('/daily-updates', {
@@ -839,6 +911,12 @@ class ApiService {
         }),
       }
     );
+  }
+
+  async getLeaveReviewRecommendation(
+    leaveId: number,
+  ): Promise<LeaveReviewRecommendation> {
+    return this.request(`/leave-requests/${leaveId}/recommendation`);
   }
 
   async getTeamAvailability(): Promise<TeamMemberAvailability[]> {

@@ -3,6 +3,7 @@ import React from 'react';
 import { Outlet } from 'react-router-dom';
 import { NavItem, Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
+import { AssistantWidget } from './AssistantWidget';
 
 /**
  * Shell shared by every workspace (Manager, Employee and the Admin console),
@@ -46,6 +47,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           </div>
         </div>
       </main>
+      <AssistantWidget />
     </div>
   );
 };

@@ -1,10 +1,70 @@
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { api } from '../../services/api';
+import { TechStackPicker } from '../../components/common/TechStackPicker';
 import { IconLockKeyhole, IconLogOut, IconMail, IconSettings2, IconShieldCheck, IconUserRound } from '../../icons';
 
 export const ProfileSettingsView: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, refreshUser } = useAuth();
+  const [skills, setSkills] = useState<string[]>(
+    user?.skills?.split(',').map((skill) => skill.trim()).filter(Boolean) ?? [],
+  );
+  const [techStackOptions, setTechStackOptions] = useState<string[]>([]);
+  const [techStackOptionsLoading, setTechStackOptionsLoading] = useState(true);
+  const [techStackOptionsError, setTechStackOptionsError] = useState('');
+  const [skillsMessage, setSkillsMessage] = useState('');
+  const [skillsMessageError, setSkillsMessageError] = useState(false);
+  const [savingSkills, setSavingSkills] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    api.getTechStackOptions()
+      .then((options) => {
+        if (active) setTechStackOptions(options);
+      })
+      .catch((error: unknown) => {
+        console.error('Could not load technology options:', error);
+        if (active) setTechStackOptionsError('Technology options could not be loaded. Refresh and try again.');
+      })
+      .finally(() => {
+        if (active) setTechStackOptionsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    setSkills(user?.skills?.split(',').map((skill) => skill.trim()).filter(Boolean) ?? []);
+  }, [user?.skills]);
+
+  useEffect(() => {
+    if (techStackOptions.length > 0) {
+      setSkills((current) => current.filter((skill) => techStackOptions.includes(skill)));
+    }
+  }, [techStackOptions]);
+
+  const saveSkills = async () => {
+    if (skills.length === 0) {
+      setSkillsMessageError(true);
+      setSkillsMessage('Select at least one technology.');
+      return;
+    }
+    setSavingSkills(true);
+    setSkillsMessage('');
+    setSkillsMessageError(false);
+    try {
+      await api.updateMySkills(skills);
+      await refreshUser();
+      setSkillsMessage('Skills saved. The assistant can use them for task assignments.');
+    } catch (error) {
+      setSkillsMessageError(true);
+      setSkillsMessage(error instanceof Error ? error.message : 'Could not save skills.');
+    } finally {
+      setSavingSkills(false);
+    }
+  };
 
   return (
     <div className="max-w-3xl space-y-6 text-[#FAF8FF]">
@@ -128,6 +188,33 @@ export const ProfileSettingsView: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="space-y-3 rounded-2xl border border-white/[0.08] bg-[#19112B] p-5 sm:p-6">
+        <div>
+          <h2 className="text-sm font-semibold">Skills for AI task matching</h2>
+          <p className="mt-1 text-xs leading-5 text-[#A99DBD]">
+            Select the technologies you work with. Project drafts use these options to add suitable teammates and match tasks.
+          </p>
+        </div>
+        {techStackOptions.length > 0 ? (
+          <TechStackPicker
+            idPrefix="profile-tech-stack"
+            options={techStackOptions}
+            selected={skills}
+            onChange={setSkills}
+          />
+        ) : (
+          <p role="status" className="text-xs text-[#A99DBD]">
+            {techStackOptionsLoading ? 'Loading technology options…' : techStackOptionsError}
+          </p>
+        )}
+        <div className="flex items-center justify-between gap-3">
+          <p role="status" className={`text-[11px] ${skillsMessageError ? 'text-rose-300' : 'text-emerald-300'}`}>{skillsMessage}</p>
+          <button type="button" onClick={() => void saveSkills()} disabled={savingSkills || techStackOptionsLoading || techStackOptions.length === 0 || skills.length === 0} className="rounded-xl bg-violet-500/20 px-4 py-2 text-xs font-semibold text-violet-100 hover:bg-violet-500/30 disabled:opacity-50">
+            {savingSkills ? 'Saving…' : 'Save skills'}
+          </button>
         </div>
       </section>
 

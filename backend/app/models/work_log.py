@@ -28,6 +28,7 @@ class DailyUpdate(Base):
     is_blocked = Column(Boolean, default=False, nullable=False)
     blocker_notes = Column(Text, nullable=True)
     update_notes = Column(Text, nullable=True)
+    github_commit_url = Column(String(2048), nullable=True)
     date = Column(Date, default=func.current_date(), nullable=False)
     created_at = Column(DateTime, default=func.now(), nullable=False)
 

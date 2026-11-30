@@ -143,6 +143,7 @@ def daily_updates_workbook(updates: Sequence[Any], tz_name: str, now: Optional[d
         {"header": "Blocked", "width": 9},
         {"header": "Blocker notes", "kind": "wrap", "width": 40},
         {"header": "Update notes", "kind": "wrap", "width": 60},
+        {"header": "GitHub commit", "width": 52},
         {"header": "Submitted at", "kind": "datetime", "width": 17},
     ]
     rows: List[List[Any]] = []
@@ -158,6 +159,7 @@ def daily_updates_workbook(updates: Sequence[Any], tz_name: str, now: Optional[d
             "Yes" if update.is_blocked else "No",
             ((update.blocker_notes or "").strip() or None) if update.is_blocked else None,
             (update.update_notes or "").strip() or None,
+            update.github_commit_url,
             _local(update.created_at, tz),
         ])
     generated = _local(now or datetime.now(timezone.utc), tz)

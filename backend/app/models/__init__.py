@@ -18,6 +18,7 @@ from app.models.company_access import (
     CompanyAuditEvent,
     CompanyInvitation,
 )
+from app.models.assistant import AssistantConversation, AssistantDocument, AssistantDraft
 
 __all__ = [
     "Base",
@@ -51,4 +52,7 @@ __all__ = [
     "CompanyAdminTransfer",
     "CompanyAuditEvent",
     "CompanyInvitation",
+    "AssistantDocument",
+    "AssistantDraft",
+    "AssistantConversation",
 ]

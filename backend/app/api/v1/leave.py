@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -10,10 +10,16 @@ from app.core.demo_data import DEMO_USER_EMAILS
 from app.models.user import ManagerApprovalStatus, User, UserRole
 from app.models.leave import LeaveRequest, LeaveStatus
 from app.models.task import Task, TaskStatus
-from app.models.project import Project
+from app.models.project import Project, ProjectMember, ProjectStatus
 from app.models.audit import AuditEvent
 from app.models.notification import Notification
-from app.schemas.leave import LeaveRequestCreate, LeaveReviewRequest, LeaveRequestOut
+from app.schemas.leave import (
+    LeaveProjectCoverage,
+    LeaveRequestCreate,
+    LeaveReviewRecommendation,
+    LeaveReviewRequest,
+    LeaveRequestOut,
+)
 
 from app.models.risk import RiskTrigger
 from app.services.risk_service import project_ids_for_user, recompute_many
@@ -45,6 +51,211 @@ def list_leave_requests(
 
     leaves = query.order_by(LeaveRequest.start_date.desc()).all()
     return [LeaveRequestOut.model_validate(l) for l in leaves]
+
+
+@router.get(
+    "/leave-requests/{leave_id}/recommendation",
+    response_model=LeaveReviewRecommendation,
+)
+def recommend_leave_request(
+    leave_id: int,
+    current_user: User = Depends(require_manager),
+    db: Session = Depends(get_db),
+):
+    leave = db.query(LeaveRequest).filter(LeaveRequest.id == leave_id).first()
+    if leave is None:
+        raise HTTPException(status_code=404, detail="Leave request not found.")
+    require_company_manager(current_user, leave.user.company_id)
+
+    today = date.today()
+    projects_excluded = [ProjectStatus.COMPLETED.value, ProjectStatus.ARCHIVED.value]
+    open_tasks = (
+        db.query(Task)
+        .join(Project, Project.id == Task.project_id)
+        .filter(
+            Task.assignee_id == leave.user_id,
+            Task.status != TaskStatus.COMPLETED.value,
+            Task.start_date <= leave.end_date,
+            Project.company_id == current_user.company_id,
+            Project.status.notin_(projects_excluded),
+        )
+        .order_by(Task.due_date, Task.id)
+        .all()
+    )
+    remaining_hours = round(sum(
+        max(0.0, float(task.estimated_hours or 0) * (1 - min(max(task.progress_pct or 0, 0), 100) / 100))
+        for task in open_tasks
+    ), 1)
+    high_priority_due_tasks = [
+        task for task in open_tasks
+        if task.priority in {"HIGH", "CRITICAL"} and task.due_date <= leave.end_date
+    ]
+
+    project_ids = sorted({task.project_id for task in open_tasks})
+    projects = (
+        db.query(Project)
+        .filter(
+            Project.id.in_(project_ids),
+            Project.company_id == current_user.company_id,
+        )
+        .all()
+        if project_ids
+        else []
+    )
+    project_member_ids = {project.id: {project.manager_id} for project in projects}
+    for member in (
+        db.query(ProjectMember)
+        .filter(ProjectMember.project_id.in_(project_ids))
+        .all()
+        if project_ids
+        else []
+    ):
+        project_member_ids.setdefault(member.project_id, set()).add(member.user_id)
+
+    all_teammate_ids = {
+        user_id
+        for member_ids in project_member_ids.values()
+        for user_id in member_ids
+        if user_id != leave.user_id
+    }
+    approved_teammate_ids = set()
+    if all_teammate_ids:
+        approved_teammate_ids = {
+            user.id
+            for user in db.query(User).filter(
+                User.id.in_(all_teammate_ids),
+                User.company_id == current_user.company_id,
+                User.approval_status == ManagerApprovalStatus.APPROVED.value,
+                User.role.in_([UserRole.MANAGER.value, UserRole.EMPLOYEE.value]),
+            )
+        }
+
+    approved_teammates_on_leave = set()
+    pending_leave_counts: dict[int, int] = {}
+    pending_team_leave_ids: set[int] = set()
+    if approved_teammate_ids:
+        teammate_leaves = db.query(LeaveRequest).filter(
+            LeaveRequest.user_id.in_(approved_teammate_ids),
+            LeaveRequest.start_date <= leave.end_date,
+            LeaveRequest.end_date >= leave.start_date,
+            LeaveRequest.status.in_([
+                LeaveStatus.APPROVED.value,
+                LeaveStatus.PENDING.value,
+            ]),
+        ).all()
+        for teammate_leave in teammate_leaves:
+            if teammate_leave.status == LeaveStatus.APPROVED.value:
+                approved_teammates_on_leave.add(teammate_leave.user_id)
+            elif teammate_leave.status == LeaveStatus.PENDING.value:
+                pending_team_leave_ids.add(teammate_leave.id)
+                pending_leave_counts[teammate_leave.user_id] = (
+                    pending_leave_counts.get(teammate_leave.user_id, 0) + 1
+                )
+
+    task_counts_by_project: dict[int, int] = {}
+    for task in open_tasks:
+        task_counts_by_project[task.project_id] = task_counts_by_project.get(task.project_id, 0) + 1
+
+    project_coverage = []
+    for project in projects:
+        active_teammates = project_member_ids[project.id] & approved_teammate_ids
+        project_coverage.append(LeaveProjectCoverage(
+            project_id=project.id,
+            project_name=project.name,
+            open_tasks=task_counts_by_project.get(project.id, 0),
+            available_teammates=len(active_teammates - approved_teammates_on_leave),
+            overlapping_pending_leaves=sum(
+                pending_leave_counts.get(user_id, 0)
+                for user_id in active_teammates
+            ),
+        ))
+
+    existing_approved_leave = db.query(LeaveRequest.id).filter(
+        LeaveRequest.user_id == leave.user_id,
+        LeaveRequest.id != leave.id,
+        LeaveRequest.status == LeaveStatus.APPROVED.value,
+        LeaveRequest.start_date <= leave.end_date,
+        LeaveRequest.end_date >= leave.start_date,
+    ).first()
+
+    requested_workdays = sum(
+        1
+        for offset in range((leave.end_date - leave.start_date).days + 1)
+        if (leave.start_date + timedelta(days=offset)).weekday() < 5
+    )
+    reasons = []
+    if existing_approved_leave:
+        reasons.append("This employee already has approved leave overlapping the requested dates.")
+    if leave.start_date < today:
+        reasons.append("The requested period includes dates in the past; check the applicable leave policy.")
+    if high_priority_due_tasks:
+        reasons.append(
+            f"{len(high_priority_due_tasks)} open high- or critical-priority task(s) "
+            "are due during or before the leave period."
+        )
+    uncovered_projects = [
+        project for project in project_coverage
+        if project.open_tasks > 0 and project.available_teammates == 0
+    ]
+    for project in uncovered_projects:
+        reasons.append(
+            f"{project.project_name} has {project.open_tasks} open task(s) and no "
+            "other approved project teammate without overlapping approved leave."
+        )
+    pending_team_leaves = len(pending_team_leave_ids)
+    if pending_team_leaves and any(
+        project.open_tasks > 0 and project.available_teammates <= 1
+        for project in project_coverage
+    ):
+        reasons.append(
+            f"{pending_team_leaves} other pending leave request(s) overlap an affected "
+            "project team; recheck coverage if they are approved."
+        )
+
+    if not reasons:
+        if open_tasks:
+            reasons.append(
+                f"{len(open_tasks)} open task(s) remain ({remaining_hours:g} estimated "
+                "hours), with no high-priority deadline or known coverage conflict."
+            )
+        else:
+            reasons.append(
+                "No incomplete tasks assigned to this employee are scheduled to start "
+                "on or before the end of the requested leave period."
+            )
+        reasons.append(
+            "Leave balance, notice requirements, and company policy are not available "
+            "in this workload check and should be considered separately."
+        )
+
+    recommendation = "REVIEW" if (
+        existing_approved_leave
+        or leave.start_date < today
+        or high_priority_due_tasks
+        or uncovered_projects
+        or (
+            pending_team_leaves
+            and any(
+                project.open_tasks > 0 and project.available_teammates <= 1
+                for project in project_coverage
+            )
+        )
+    ) else "APPROVE"
+
+    return LeaveReviewRecommendation(
+        recommendation=recommendation,
+        summary=(
+            "Review work coverage before deciding."
+            if recommendation == "REVIEW"
+            else "No workload-related blocker was found; approval appears reasonable."
+        ),
+        reasons=reasons,
+        requested_workdays=requested_workdays,
+        open_task_count=len(open_tasks),
+        remaining_hours=remaining_hours,
+        high_priority_due_tasks=len(high_priority_due_tasks),
+        project_coverage=project_coverage,
+    )
 
 
 @router.post("/leave-requests", response_model=LeaveRequestOut, status_code=status.HTTP_201_CREATED)

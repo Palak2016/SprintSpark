@@ -44,6 +44,7 @@ export const DailyUpdatesView: React.FC = () => {
   const [isBlocked, setIsBlocked] = useState(false);
   const [blockerNotes, setBlockerNotes] = useState('');
   const [updateNotes, setUpdateNotes] = useState('');
+  const [githubCommitUrl, setGithubCommitUrl] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAnalyzingProgress, setIsAnalyzingProgress] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -67,11 +68,11 @@ export const DailyUpdatesView: React.FC = () => {
 
     const data = await api.getDailyUpdates({
       project_id: activeProjectId,
-      user_id: user.id,
+      ...(isManager ? {} : { user_id: user.id }),
     });
     if (activeProjectIdRef.current !== activeProjectId) return;
     setUpdates(data);
-  }, [user, activeProjectId]);
+  }, [user, activeProjectId, isManager]);
 
   const loadTasks = useCallback(async (syncForm = true) => {
     if (!user || activeProjectId === undefined) {
@@ -249,6 +250,10 @@ export const DailyUpdatesView: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    setGithubCommitUrl('');
+  }, [selectedTaskId]);
+
   const handleAnalyzeProgress = async (manualProgressPct?: number) => {
     if (!selectedTaskId || updateNotes.trim().length < 5 || isAnalyzingProgress) return;
 
@@ -302,6 +307,10 @@ export const DailyUpdatesView: React.FC = () => {
       setErrorMsg('Analyze the work update before submitting.');
       return;
     }
+    if (!githubCommitUrl.trim()) {
+      setErrorMsg('Add a GitHub commit URL before submitting.');
+      return;
+    }
 
     setIsSubmitting(true);
     setSuccessMsg(null);
@@ -318,6 +327,7 @@ export const DailyUpdatesView: React.FC = () => {
         is_blocked: isBlocked,
         blocker_notes: isBlocked ? blockerNotes.trim() : undefined,
         update_notes: updateNotes.trim(),
+        github_commit_url: githubCommitUrl.trim(),
       });
       setSubmittedAgendaDrift(submittedUpdate.agenda_drift ?? null);
       setAgendaDriftNote(submittedUpdate.agenda_drift_note ?? null);
@@ -350,6 +360,7 @@ export const DailyUpdatesView: React.FC = () => {
       );
 
       setUpdateNotes('');
+      setGithubCommitUrl('');
       setProgressAnalysis(null);
     } catch (error: unknown) {
       console.error('Failed to submit daily update:', error);
@@ -1032,6 +1043,36 @@ export const DailyUpdatesView: React.FC = () => {
                   >
                     Include the work completed against this task and any remaining work.
                   </p>
+                  <div className="mt-4">
+                    <label
+                      htmlFor="github-commit-url"
+                      className="mb-2 block text-xs font-semibold"
+                      style={{ color: C.lilac }}
+                    >
+                      GitHub commit URL <span style={{ color: C.purple }}>*</span>
+                    </label>
+                    <input
+                      id="github-commit-url"
+                      type="url"
+                      required
+                      maxLength={2048}
+                      placeholder="https://github.com/owner/repository/commit/abc1234"
+                      value={githubCommitUrl}
+                      onChange={(event) => {
+                        setGithubCommitUrl(event.target.value);
+                        setErrorMsg(null);
+                      }}
+                      className="w-full rounded-xl border px-4 py-3 text-sm outline-none transition focus:ring-2 focus:ring-forest-500"
+                      style={{
+                        borderColor: C.border,
+                        background: C.panel2,
+                        color: C.white,
+                      }}
+                    />
+                    <p className="mt-2 text-[10px]" style={{ color: C.muted }}>
+                      Link a commit that demonstrates the work described above.
+                    </p>
+                  </div>
                   <div className="mt-3 flex flex-wrap items-center gap-3">
                     <button
                       type="button"
@@ -1421,6 +1462,18 @@ export const DailyUpdatesView: React.FC = () => {
                         >
                           {update.update_notes}
                         </p>
+                      )}
+                      {update.github_commit_url && (
+                        <a
+                          href={update.github_commit_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold underline"
+                          style={{ color: C.purple }}
+                        >
+                          View GitHub commit
+                          <IconArrowUpRight size={13} />
+                        </a>
                       )}
                     </article>
                   ))}

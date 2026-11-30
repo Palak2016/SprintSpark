@@ -166,14 +166,26 @@ def test_analyzed_estimate_is_the_value_saved_on_submit(
             "task_id": task["id"],
             "analysis_token": estimate["analysis_token"],
             "update_notes": notes,
+            "github_commit_url": "https://github.com/acme/sprintspark/commit/abcdef1234567890",
         },
     )
 
     assert submission.status_code == 201
     assert submission.json()["progress_pct"] == estimate["progress_pct"] == 74
+    assert submission.json()["github_commit_url"] == (
+        "https://github.com/acme/sprintspark/commit/abcdef1234567890"
+    )
     assert submission.json()["agenda_drift"]["alignment_status"] == "NEEDS_CLARIFICATION"
     assert submission.json()["agenda_drift"]["confidence_score"] < 60
     assert calls == [notes]
+    history = client.get(
+        "/api/v1/daily-updates?user_id=2",
+        headers=_auth(employee_token),
+    )
+    saved_update = next(row for row in history.json() if row["id"] == submission.json()["id"])
+    assert saved_update["github_commit_url"] == (
+        "https://github.com/acme/sprintspark/commit/abcdef1234567890"
+    )
 
     history = client.get(
         "/api/v1/agenda-drift/my-drift",
@@ -215,6 +227,7 @@ def test_daily_update_is_saved_if_agenda_analysis_persistence_fails(
         json={
             "task_id": task["id"],
             "update_notes": "Completed the first implementation milestone.",
+            "github_commit_url": "https://github.com/acme/sprintspark/commit/abcdef1234567890",
         },
     )
 
@@ -260,6 +273,7 @@ def test_analyzed_estimate_rejects_changed_notes(
             "task_id": task["id"],
             "analysis_token": analysis.json()["analysis_token"],
             "update_notes": "Completed database schema and tests plus deployment.",
+            "github_commit_url": "https://github.com/acme/sprintspark/commit/abcdef1234567890",
         },
     )
 
@@ -300,6 +314,7 @@ def test_full_task_completion_language_can_set_progress_to_100(
             "task_id": task["id"],
             "analysis_token": analysis.json()["analysis_token"],
             "update_notes": notes,
+            "github_commit_url": "https://github.com/acme/sprintspark/commit/abcdef1234567890",
         },
     )
 
@@ -385,6 +400,7 @@ def test_gemini_503_still_allows_daily_update_and_agenda_record(
             "task_id": task["id"],
             "analysis_token": manual.json()["analysis_token"],
             "update_notes": notes,
+            "github_commit_url": "https://github.com/acme/sprintspark/commit/abcdef1234567890",
         },
     )
     assert submission.status_code == 201
@@ -400,6 +416,31 @@ def test_gemini_503_still_allows_daily_update_and_agenda_record(
         record["daily_update_id"] == submission.json()["id"]
         for record in drift_records.json()
     )
+
+
+def test_daily_update_requires_a_github_commit_url(client, employee_token):
+    task = _employee_task(client, employee_token)
+    payload = {
+        "task_id": task["id"],
+        "update_notes": "Completed the assigned implementation work.",
+    }
+
+    missing = client.post(
+        "/api/v1/daily-updates",
+        headers=_auth(employee_token),
+        json=payload,
+    )
+    invalid = client.post(
+        "/api/v1/daily-updates",
+        headers=_auth(employee_token),
+        json={
+            **payload,
+            "github_commit_url": "https://github.com/acme/sprintspark",
+        },
+    )
+
+    assert missing.status_code == 422
+    assert invalid.status_code == 422
 
 
 def test_daily_update_submission_returns_openai_rate_limit_to_client(
@@ -426,6 +467,7 @@ def test_daily_update_submission_returns_openai_rate_limit_to_client(
         json={
             "task_id": task["id"],
             "update_notes": "Completed validation for the task acceptance criteria.",
+            "github_commit_url": "https://github.com/acme/sprintspark/commit/abcdef1234567890",
         },
     )
 
@@ -461,6 +503,7 @@ def test_daily_update_submission_returns_payment_required_to_client(
         json={
             "task_id": task["id"],
             "update_notes": "Completed validation for the task acceptance criteria.",
+            "github_commit_url": "https://github.com/acme/sprintspark/commit/abcdef1234567890",
         },
     )
 
@@ -496,6 +539,7 @@ def test_submission_calculates_and_persists_progress_with_ai(
             "task_id": task["id"],
             "progress_pct": 99,
             "update_notes": "Completed API validation and added integration tests.",
+            "github_commit_url": "https://github.com/acme/sprintspark/commit/abcdef1234567890",
         },
     )
 
@@ -534,6 +578,7 @@ def test_submission_estimate_builds_on_saved_progress(
         json={
             "task_id": task["id"],
             "update_notes": "Finished the first implementation milestone.",
+            "github_commit_url": "https://github.com/acme/sprintspark/commit/abcdef1234567890",
         },
     )
     assert first.status_code == 201
@@ -551,6 +596,7 @@ def test_submission_estimate_builds_on_saved_progress(
         json={
             "task_id": task["id"],
             "update_notes": "Reviewed existing work; no new deliverable completed.",
+            "github_commit_url": "https://github.com/acme/sprintspark/commit/abcdef1234567890",
         },
     )
 
@@ -585,6 +631,7 @@ def test_project_manager_can_submit_ai_progress_for_project_task(
         json={
             "task_id": task["id"],
             "update_notes": "Reviewed and completed the first acceptance criterion.",
+            "github_commit_url": "https://github.com/acme/sprintspark/commit/abcdef1234567890",
         },
     )
 
@@ -603,6 +650,7 @@ def test_employee_cannot_submit_update_for_another_users_task(
         json={
             "task_id": 1,
             "update_notes": "Completed the assigned implementation work.",
+            "github_commit_url": "https://github.com/acme/sprintspark/commit/abcdef1234567890",
         },
     )
 
@@ -630,6 +678,7 @@ def test_ai_progress_flows_into_project_completion(
         json={
             "task_id": task["id"],
             "update_notes": "Completed the core work and verified all acceptance tests.",
+            "github_commit_url": "https://github.com/acme/sprintspark/commit/abcdef1234567890",
         },
     )
     assert update_response.status_code == 201

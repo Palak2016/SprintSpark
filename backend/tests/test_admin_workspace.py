@@ -35,6 +35,7 @@ def _signup_company(client, monkeypatch, email, company_name, also_manager=False
         "full_name": "Founding Person",
         "email": email,
         "password": PASSWORD,
+        "skills": ["Python"],
         "otp_code": "123456",
         **details,
     })
@@ -90,7 +91,8 @@ def test_joining_by_code_never_grants_admin(client, monkeypatch, world):  # noqa
     details = {"role": "MANAGER", "company_code": world["a"].join_code, "designation": "Lead"}
     client.post("/api/v1/auth/signup/send-otp", json={"email": email, **details})
     response = client.post("/api/v1/auth/signup", json={
-        "full_name": "Joining Manager", "email": email, "password": PASSWORD, "otp_code": "123456", **details,
+        "full_name": "Joining Manager", "email": email, "password": PASSWORD,
+        "skills": ["Python"], "otp_code": "123456", **details,
     })
     assert response.status_code == 201, response.text
     user = response.json()["user"]

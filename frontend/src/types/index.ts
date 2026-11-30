@@ -13,6 +13,7 @@ export interface User extends UserSimple {
   phone_number?: string;
   company_name?: string;
   designation?: string;
+  skills?: string;
   approval_status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'DEACTIVATED';
   approval_reviewed_at?: string;
   approval_notes?: string;
@@ -22,6 +23,79 @@ export interface User extends UserSimple {
   administered_company_ids?: number[];
   /** Server-computed workspaces this account may open, most specific first. */
   workspaces?: ('admin' | 'manager' | 'employee')[];
+}
+
+export interface AssistantSource {
+  document_id: number;
+  filename: string;
+  project_id?: number | null;
+}
+
+export interface AssistantApprovalAction {
+  company_id: number;
+  user_id: number;
+  full_name: string;
+  email: string;
+}
+
+export interface AssistantChatResponse {
+  answer: string;
+  sources: AssistantSource[];
+  approval_action?: AssistantApprovalAction | null;
+  conversation_id: number;
+}
+
+export interface AssistantConversationMessage {
+  id: number;
+  role: 'user' | 'assistant';
+  content: string;
+  sources: AssistantSource[];
+}
+
+export interface AssistantConversationSummary {
+  id: number;
+  title: string;
+  project_id?: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AssistantConversationDetail extends AssistantConversationSummary {
+  messages: AssistantConversationMessage[];
+}
+
+export interface AssistantPlanTask {
+  title: string;
+  description: string;
+  priority: TaskPriority;
+  estimated_hours: number;
+  start_date: string;
+  due_date: string;
+  skills_required: string[];
+  assignee_id?: number | null;
+  assignee_name?: string | null;
+}
+
+export interface AssistantProjectPlan {
+  name: string;
+  description: string;
+  start_date: string;
+  target_end_date: string;
+  members: { user_id: number; role_in_project: string; member_name?: string | null }[];
+  tasks: AssistantPlanTask[];
+}
+
+export interface AssistantDraftResponse {
+  draft_id: number;
+  plan: AssistantProjectPlan;
+  note: string;
+}
+
+export interface AssistantProjectCreated {
+  project_id: number;
+  project_name: string;
+  task_count: number;
+  member_count: number;
 }
 
 /** Company Admin-only portal data (includes the join code and members). */
@@ -207,6 +281,7 @@ export interface DailyUpdate {
   is_blocked: boolean;
   blocker_notes?: string;
   update_notes?: string;
+  github_commit_url?: string | null;
   date: string;
   created_at: string;
   user?: UserSimple;
@@ -269,6 +344,25 @@ export interface LeaveRequest {
   created_at: string;
   user?: UserSimple;
   reviewer?: UserSimple;
+}
+
+export interface LeaveProjectCoverage {
+  project_id: number;
+  project_name: string;
+  open_tasks: number;
+  available_teammates: number;
+  overlapping_pending_leaves: number;
+}
+
+export interface LeaveReviewRecommendation {
+  recommendation: 'APPROVE' | 'REVIEW';
+  summary: string;
+  reasons: string[];
+  requested_workdays: number;
+  open_task_count: number;
+  remaining_hours: number;
+  high_priority_due_tasks: number;
+  project_coverage: LeaveProjectCoverage[];
 }
 
 export interface TriggeredRule {

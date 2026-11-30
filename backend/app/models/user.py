@@ -40,6 +40,7 @@ class User(Base):
     company_name = Column(String(255), nullable=True)
     company_id = Column(Integer, ForeignKey("companies.id", ondelete="SET NULL"), nullable=True, index=True)
     designation = Column(String(255), nullable=True)
+    skills = Column(String(1000), nullable=True)
     approval_status = Column(
         String(50),
         default=ManagerApprovalStatus.APPROVED.value,

@@ -51,6 +51,7 @@ def test_signup_duplicate_email(client, monkeypatch, db_session):
         "full_name": "Duplicate User",
         "email": "manager@workpilot.ai",
         "password": "NewPassword123!",
+        "skills": ["Python"],
         "role": "EMPLOYEE",
         "otp_code": "123456",
         "company_code": "WORKPILOT",
@@ -58,6 +59,33 @@ def test_signup_duplicate_email(client, monkeypatch, db_session):
     assert response.status_code == 400
     assert "already exists" not in response.json()["detail"]
     assert db_session.query(User).filter_by(email="manager@workpilot.ai").count() == 1
+
+
+def test_signup_exposes_fixed_technology_options_and_rejects_unlisted_values(client):
+    options = client.get("/api/v1/auth/tech-stack-options")
+    assert options.status_code == 200
+    assert "Python" in options.json()["options"]
+    assert "React" in options.json()["options"]
+
+    missing = client.post("/api/v1/auth/signup", json={
+        "full_name": "No Stack",
+        "email": "no.stack@example.com",
+        "password": "Password123!",
+        "role": "EMPLOYEE",
+        "otp_code": "123456",
+        "company_code": "WORKPILOT",
+    })
+    unsupported = client.post("/api/v1/auth/signup", json={
+        "full_name": "Unsupported Stack",
+        "email": "unsupported.stack@example.com",
+        "password": "Password123!",
+        "skills": ["HomemadeFramework"],
+        "role": "EMPLOYEE",
+        "otp_code": "123456",
+        "company_code": "WORKPILOT",
+    })
+    assert missing.status_code == 422
+    assert unsupported.status_code == 422
 
 
 def test_manager_signup_uses_email_otp_and_needs_no_phone(client, monkeypatch, db_session):
@@ -84,6 +112,7 @@ def test_manager_signup_uses_email_otp_and_needs_no_phone(client, monkeypatch, d
         "full_name": "New Manager",
         "email": email,
         "password": "Password123!",
+        "skills": ["Python", "PostgreSQL"],
         "role": "ADMIN",
         "also_manager": True,
         "otp_code": "123456",
@@ -97,6 +126,7 @@ def test_manager_signup_uses_email_otp_and_needs_no_phone(client, monkeypatch, d
     assert data["user"]["phone_number"] is None
     assert data["user"]["company_name"] == "Example Corporation"
     assert data["user"]["designation"] == "Engineering Team Lead"
+    assert data["user"]["skills"] == "Python, PostgreSQL"
     assert decode_access_token(data["access_token"])["role"] == "MANAGER"
     assert db_session.query(EmailVerification).filter_by(email=email).first() is None
 
@@ -120,6 +150,7 @@ def test_employee_signup_can_keep_optional_phone(client, monkeypatch):
         "full_name": "New Employee",
         "email": email,
         "password": "Password123!",
+        "skills": ["React"],
         "role": "EMPLOYEE",
         "otp_code": "123456",
         "company_code": "WORKPILOT",
@@ -155,6 +186,7 @@ def test_signup_rejects_invalid_email_otp_without_creating_account(client, monke
         "full_name": "Unverified Employee",
         "email": email,
         "password": "Password123!",
+        "skills": ["Python"],
         "role": "EMPLOYEE",
         "otp_code": "654321",
         "company_code": "WORKPILOT",
@@ -203,6 +235,7 @@ def test_company_manager_signup_returns_join_code(client, monkeypatch):
             "full_name": "Company Owner",
             "email": email,
             "password": "Password123!",
+            "skills": ["Python"],
             "otp_code": "123456",
             **company_data,
         },
@@ -241,6 +274,7 @@ def test_company_manager_signup_returns_join_code(client, monkeypatch):
         "full_name": "Old Code",
         "email": old_code_email,
         "password": "Password123!",
+        "skills": ["Python"],
         "role": "EMPLOYEE",
         "otp_code": "123456",
         "company_code": first_join_code,
@@ -264,6 +298,7 @@ def test_company_manager_signup_returns_join_code(client, monkeypatch):
         json={
             "full_name": "Joining Manager",
             "password": "Password123!",
+            "skills": ["Java"],
             "otp_code": "123456",
             **joining_manager_details,
         },
@@ -289,6 +324,7 @@ def test_company_manager_signup_returns_join_code(client, monkeypatch):
             "full_name": "Company Employee",
             "email": employee_email,
             "password": "Password123!",
+            "skills": ["React"],
             "role": "EMPLOYEE",
             "otp_code": "123456",
             "company_code": regenerated.json()["join_code"],
@@ -317,6 +353,7 @@ def test_signup_requires_a_valid_company_code(client, monkeypatch):
         **payload,
         "full_name": "Invalid Code",
         "password": "Password123!",
+        "skills": ["Python"],
         "otp_code": "123456",
     })
     assert signup.status_code == 400
@@ -476,6 +513,7 @@ def test_signup_phone_numbers_are_normalized_or_rejected_clearly():
         "full_name": "Phone Person",
         "email": "phone.person@example.com",
         "password": "Password123!",
+        "skills": ["Python"],
         "otp_code": "123456",
         "company_code": "ABCDEF12",
     }

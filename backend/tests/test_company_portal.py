@@ -213,7 +213,8 @@ def test_signup_payload_cannot_self_assign_privileges(client, monkeypatch, field
     payload = {**base, field: value}
     assert client.post("/api/v1/auth/signup/send-otp", json=payload).status_code == 422
     signup = client.post("/api/v1/auth/signup", json={
-        **payload, "full_name": "Sneaky", "password": PASSWORD, "otp_code": "123456",
+        **payload, "full_name": "Sneaky", "password": PASSWORD,
+        "skills": ["Python"], "otp_code": "123456",
     })
     assert signup.status_code == 422
 
@@ -224,7 +225,8 @@ def test_new_company_gets_exactly_one_admin_in_creation_transaction(client, monk
     details = {"email": email, "role": "ADMIN", "company_name": "Brand New Co", "designation": "Founder"}
     assert client.post("/api/v1/auth/signup/send-otp", json=details).status_code == 202
     created = client.post("/api/v1/auth/signup", json={
-        **details, "full_name": "Founder", "password": PASSWORD, "otp_code": "123456",
+        **details, "full_name": "Founder", "password": PASSWORD,
+        "skills": ["Python"], "otp_code": "123456",
     })
     assert created.status_code == 201
     user = created.json()["user"]
@@ -241,7 +243,8 @@ def test_join_by_code_is_pending_until_own_company_admin_approves(client, monkey
     details = {"email": email, "role": "MANAGER", "company_code": world["a"].join_code, "designation": "Lead"}
     assert client.post("/api/v1/auth/signup/send-otp", json=details).status_code == 202
     joined = client.post("/api/v1/auth/signup", json={
-        **details, "full_name": "New Hire", "password": PASSWORD, "otp_code": "123456",
+        **details, "full_name": "New Hire", "password": PASSWORD,
+        "skills": ["Python"], "otp_code": "123456",
     })
     assert joined.status_code == 201
     new_user = joined.json()["user"]
@@ -332,7 +335,8 @@ def test_rotated_join_code_is_company_scoped(client, monkeypatch, world):
         details = {"email": email, "role": "EMPLOYEE", "company_code": code}
         client.post("/api/v1/auth/signup/send-otp", json=details)
         return client.post("/api/v1/auth/signup", json={
-            **details, "full_name": "Joiner", "password": PASSWORD, "otp_code": "123456",
+            **details, "full_name": "Joiner", "password": PASSWORD,
+            "skills": ["Python"], "otp_code": "123456",
         })
 
     assert join(old_code, f"old.{world['tag']}@x.example.com").status_code == 400
@@ -361,7 +365,8 @@ def _signup_with_invite(client, token, email, role="EMPLOYEE", **extra):
         details.setdefault("designation", "Lead")
     client.post("/api/v1/auth/signup/send-otp", json=details)
     return client.post("/api/v1/auth/signup", json={
-        **details, "full_name": "Invitee", "password": PASSWORD, "otp_code": "123456",
+        **details, "full_name": "Invitee", "password": PASSWORD,
+        "skills": ["Python"], "otp_code": "123456",
     })
 
 
@@ -662,6 +667,7 @@ def test_otp_and_signup_endpoints_are_rate_limited(client, monkeypatch):
         client.post("/api/v1/auth/signup", json={
             "email": f"s{i}@x.example.com", "role": "EMPLOYEE", "company_code": "WORKPILOT",
             "full_name": "Burst", "password": PASSWORD, "otp_code": "000000",
+            "skills": ["Python"],
         }).status_code
         for i in range(21)
     ]

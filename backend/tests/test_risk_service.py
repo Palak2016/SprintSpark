@@ -118,6 +118,7 @@ def test_daily_update_stores_signals_and_rescores(client, employee_token, manage
     submitted = client.post("/api/v1/daily-updates", headers=_auth(employee_token), json={
         "task_id": main.id, "update_notes": notes,
         "analysis_token": body["analysis_token"], "rejected_signal_indexes": [3],
+        "github_commit_url": "https://github.com/acme/sprintspark/commit/abcdef1234567890",
     })
     assert submitted.status_code == 201
     update_id = submitted.json()["id"]

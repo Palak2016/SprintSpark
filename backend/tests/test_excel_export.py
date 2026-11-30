@@ -64,9 +64,12 @@ def test_work_logs_workbook_shows_stored_records():
 
 def test_daily_updates_workbook_and_empty_export():
     updates = [NS(date=date(2026, 11, 17), task=TASK, task_id=12, user=USER, progress_pct=40, is_blocked=False,
-                  blocker_notes="old note", update_notes="Half done", created_at=datetime(2026, 11, 17, 13, 0))]
+                  blocker_notes="old note", update_notes="Half done",
+                  github_commit_url="https://github.com/acme/sprintspark/commit/abcdef1234567890",
+                  created_at=datetime(2026, 11, 17, 13, 0))]
     cells = read_cells(daily_updates_workbook(updates, "Asia/Kolkata"))
     assert cells["F5"] == 40 and cells["G5"] == "No" and cells["I5"] == "Half done"
+    assert cells["J5"] == "https://github.com/acme/sprintspark/commit/abcdef1234567890"
     assert "H5" not in cells  # blocker notes only when the update is blocked
 
     empty = read_cells(work_logs_workbook([], "Asia/Kolkata"))
