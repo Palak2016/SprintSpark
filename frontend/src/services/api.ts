@@ -39,9 +39,14 @@ import {
   AssistantConversationSummary,
   AssistantDraftResponse,
   AssistantProjectCreated,
+  CompanyAdditionRequest,
+  CompanyRequestManagerOption,
+  GitHubCommitVerification,
+  NotificationPreferences,
 } from '../types';
+import { resolveApiBaseUrl } from '../config/runtime';
 
-const API_BASE = '/api/v1';
+const getApiBase = () => resolveApiBaseUrl();
 
 /** Fired on `window` when the server rejects the stored session (401). */
 export const SESSION_EXPIRED_EVENT = 'workpilot:session-expired';
@@ -91,7 +96,7 @@ class ApiService {
       ...(options.headers || {}),
     };
 
-    const res = await fetch(`${API_BASE}${endpoint}`, {
+    const res = await fetch(`${getApiBase()}${endpoint}`, {
       ...options,
       headers,
       cache: 'no-store',
@@ -178,7 +183,7 @@ class ApiService {
     endpoint: string,
     fallbackName: string
   ): Promise<void> {
-    const res = await fetch(`${API_BASE}${endpoint}`, {
+    const res = await fetch(`${getApiBase()}${endpoint}`, {
       headers: this.getAuthHeader(),
       cache: 'no-store',
     });
@@ -1089,6 +1094,83 @@ class ApiService {
     return this.request('/notifications/read-all', {
       method: 'PUT',
     });
+  }
+
+  async getNotificationPreferences(): Promise<NotificationPreferences> {
+    return this.request('/notifications/preferences');
+  }
+
+  async updateNotificationPreferences(data: {
+    push_enabled?: boolean;
+    sms_enabled?: boolean;
+    whatsapp_enabled?: boolean;
+    sms_number?: string | null;
+    whatsapp_number?: string | null;
+  }): Promise<NotificationPreferences> {
+    return this.request('/notifications/preferences', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async registerDeviceToken(data: {
+    device_token: string;
+    platform?: 'android' | 'web';
+    device_name?: string;
+  }): Promise<{ id: number; platform: string; device_name?: string; is_active: boolean }> {
+    return this.request('/notifications/devices', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deactivateDeviceToken(deviceToken: string): Promise<void> {
+    await this.request(`/notifications/devices/${encodeURIComponent(deviceToken)}`, {
+      method: 'DELETE',
+    });
+  }
+
+  // --- Company Addition Requests ---
+  async getCompanyRequestManagers(): Promise<CompanyRequestManagerOption[]> {
+    return this.request('/company-requests/managers');
+  }
+
+  async createCompanyAdditionRequest(data: {
+    company_name: string;
+    industry?: string;
+    company_website?: string;
+    justification: string;
+    requester_notes?: string;
+    assigned_manager_id: number;
+  }): Promise<CompanyAdditionRequest> {
+    return this.request('/company-requests', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async getCompanyAdditionRequests(): Promise<CompanyAdditionRequest[]> {
+    return this.request('/company-requests');
+  }
+
+  async decideCompanyAdditionRequest(
+    requestId: number,
+    decision: 'APPROVE' | 'REJECT',
+    reviewNotes?: string,
+  ): Promise<CompanyAdditionRequest> {
+    return this.request(`/company-requests/${requestId}/decision`, {
+      method: 'POST',
+      body: JSON.stringify({ decision, review_notes: reviewNotes }),
+    });
+  }
+
+  // --- Read-Only GitHub Commit Verification ---
+  async verifyDailyUpdateCommit(
+    updateId: number,
+    refresh = false,
+  ): Promise<GitHubCommitVerification> {
+    const query = refresh ? '?refresh=true' : '';
+    return this.request(`/daily-updates/${updateId}/github-verification${query}`);
   }
 }
 

@@ -54,13 +54,43 @@ class Settings(BaseSettings):
         "http://127.0.0.1:5173",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        "http://localhost",
+        "https://localhost",
+        "capacitor://localhost",
         "*"
     ]
     
     ENVIRONMENT: str = "development"
 
-    # Used to build Company Portal invitation links.
+    # Used to build Company Portal invitation links and actionable notifications.
     FRONTEND_BASE_URL: str = "http://localhost:5173"
+    ANDROID_APP_DEEP_LINK_SCHEME: str = "workpilot://"
+
+    # Firebase Cloud Messaging (FCM HTTP v1) for Android push notifications
+    FCM_ENABLED: bool = False
+    FCM_PROJECT_ID: Optional[str] = None
+    FCM_SERVICE_ACCOUNT_JSON: Optional[str] = None
+
+    # Twilio (SMS and optional Twilio WhatsApp sandbox/business)
+    TWILIO_ENABLED: bool = False
+    TWILIO_ACCOUNT_SID: Optional[str] = None
+    TWILIO_AUTH_TOKEN: Optional[str] = None
+    TWILIO_FROM_NUMBER: Optional[str] = None
+    TWILIO_WHATSAPP_FROM: Optional[str] = None
+
+    # WhatsApp Business Cloud API (Meta) or Twilio WhatsApp ("meta" | "twilio")
+    WHATSAPP_ENABLED: bool = False
+    WHATSAPP_PROVIDER: str = "meta"
+    WHATSAPP_PHONE_NUMBER_ID: Optional[str] = None
+    WHATSAPP_ACCESS_TOKEN: Optional[str] = None
+    WHATSAPP_API_VERSION: str = "v21.0"
+    WHATSAPP_TEMPLATE_NAME: Optional[str] = None
+    WHATSAPP_TEMPLATE_LANG: str = "en_US"
+
+    # Read-only GitHub API access for commit verification
+    GITHUB_TOKEN: Optional[str] = None
+    GITHUB_API_BASE_URL: str = "https://api.github.com"
+    GITHUB_TIMEOUT_SECONDS: float = 10.0
 
     model_config = SettingsConfigDict(
         env_file=BACKEND_DIR / ".env",

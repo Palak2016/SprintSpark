@@ -15,6 +15,8 @@ from app.api.v1.analytics import router as analytics_router
 from app.api.v1.companies import router as companies_router
 from app.api.v1.agenda_drift import router as agenda_drift_router
 from app.api.v1.assistant import router as assistant_router
+from app.api.v1.company_requests import router as company_requests_router
+from app.services.realtime import router as realtime_router
 
 api_v1_router = APIRouter(prefix="/api/v1")
 
@@ -31,5 +33,7 @@ api_v1_router.include_router(notifications_router)
 api_v1_router.include_router(focus_guardian_router)
 api_v1_router.include_router(analytics_router)
 api_v1_router.include_router(companies_router)
+api_v1_router.include_router(company_requests_router)
 api_v1_router.include_router(agenda_drift_router)
 api_v1_router.include_router(assistant_router)
+api_v1_router.include_router(realtime_router)

@@ -194,7 +194,7 @@ export const Topbar: React.FC<TopbarProps> = ({
             </span>
 
             <IconDashboardChevronDown
-              className={`h-4 w-4 shrink-0 text-[#8F83A7] transition-transform ${
+              className={`dashboard-topbar-icon h-4 w-4 shrink-0 transition-transform ${
                 showProjectMenu ? 'rotate-180' : ''
               }`}
             />
@@ -292,7 +292,7 @@ export const Topbar: React.FC<TopbarProps> = ({
               setShowNotifications((previous) => !previous);
               setShowProjectMenu(false);
             }}
-            className={`relative p-2.5 ${controlClass}`} title={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
+            className={`dashboard-topbar-notification-control relative p-2.5 ${controlClass}`} title={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
           >
             <IconDashboardBell className="dashboard-topbar-icon h-5 w-5" />
 

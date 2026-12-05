@@ -215,8 +215,7 @@ export const ManagerOverview: React.FC = () => {
 
   return (
     <div className="space-y-6 text-[#FAF8FF]">
-      <section className="manager-delivery-card relative overflow-hidden rounded-[28px] border border-violet-300/15 bg-linear-to-br from-[#211638] via-[#19112B] to-[#151020] shadow-[0_18px_50px_rgba(0,0,0,0.2)]">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-violet-500/12 blur-3xl" />
+      <section className="manager-delivery-card relative overflow-hidden rounded-[28px] border shadow-[0_18px_50px_rgba(0,0,0,0.2)]">
         <div className="relative grid gap-8 p-5 sm:p-7 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -350,7 +349,7 @@ export const ManagerOverview: React.FC = () => {
 
       {/* Pending recovery proposals */}
       {pendingProposals.length > 0 && (
-        <section className="manager-recovery-proposal flex flex-col justify-between gap-5 rounded-2xl border border-violet-400/20 bg-linear-to-r from-[#291849] via-[#211638] to-[#19112B] p-5 shadow-xl md:flex-row md:items-center">
+        <section className="manager-recovery-proposal flex flex-col justify-between gap-5 rounded-2xl border p-5 shadow-xl md:flex-row md:items-center">
           <div className="flex items-start gap-4">
             <div className="mt-0.5 rounded-xl border border-violet-300/20 bg-violet-500/15 p-3">
               <IconManagerClipboardCheck className="h-6 w-6 text-violet-300" />

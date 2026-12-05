@@ -61,7 +61,8 @@ def test_signup_duplicate_email(client, monkeypatch, db_session):
     assert db_session.query(User).filter_by(email="manager@workpilot.ai").count() == 1
 
 
-def test_signup_exposes_fixed_technology_options_and_rejects_unlisted_values(client):
+def test_signup_exposes_technology_options_and_accepts_custom_entries(client, monkeypatch):
+    _mock_email_otp(monkeypatch)
     options = client.get("/api/v1/auth/tech-stack-options")
     assert options.status_code == 200
     assert "Python" in options.json()["options"]
@@ -75,17 +76,36 @@ def test_signup_exposes_fixed_technology_options_and_rejects_unlisted_values(cli
         "otp_code": "123456",
         "company_code": "WORKPILOT",
     })
-    unsupported = client.post("/api/v1/auth/signup", json={
-        "full_name": "Unsupported Stack",
-        "email": "unsupported.stack@example.com",
+    comma_entry = client.post("/api/v1/auth/signup", json={
+        "full_name": "Comma Stack",
+        "email": "comma.stack@example.com",
         "password": "Password123!",
-        "skills": ["HomemadeFramework"],
+        "skills": ["React, Vue"],
         "role": "EMPLOYEE",
         "otp_code": "123456",
         "company_code": "WORKPILOT",
     })
     assert missing.status_code == 422
-    assert unsupported.status_code == 422
+    assert comma_entry.status_code == 422
+
+    custom_email = "custom.stack@example.com"
+    assert client.post("/api/v1/auth/signup/send-otp", json={
+        "email": custom_email,
+        "role": "EMPLOYEE",
+        "company_code": "WORKPILOT",
+    }).status_code == 202
+
+    custom_signup = client.post("/api/v1/auth/signup", json={
+        "full_name": "Custom Stack",
+        "email": custom_email,
+        "password": "Password123!",
+        "skills": ["python", "Capacitor", "Twilio"],
+        "role": "EMPLOYEE",
+        "otp_code": "123456",
+        "company_code": "WORKPILOT",
+    })
+    assert custom_signup.status_code == 201
+    assert custom_signup.json()["user"]["skills"] == "Python, Capacitor, Twilio"
 
 
 def test_manager_signup_uses_email_otp_and_needs_no_phone(client, monkeypatch, db_session):

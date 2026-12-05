@@ -41,6 +41,8 @@ from app.services.email_verification import (
     send_signup_otp,
     verify_signup_otp,
 )
+from app.services.notification_dispatcher import push_fcm_best_effort
+from app.services.realtime import realtime_manager
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -274,6 +276,21 @@ def signup(data: UserSignup, request: Request, db: Session = Depends(get_db)):
 
     db.commit()
     db.refresh(new_user)
+    if not creating_company and invitation is None:
+        admin = get_active_admin(db, company.id)
+        if admin is not None:
+            realtime_manager.publish_to_user(
+                admin.user_id,
+                "NOTIFICATION_CREATED",
+                {"type": "COMPANY_JOIN_REQUEST", "link": "/admin"},
+            )
+            push_fcm_best_effort(
+                db,
+                admin.user_id,
+                "New member awaiting approval",
+                f"{new_user.full_name} ({new_user.role.lower()}) asked to join {company.name}.",
+                "/admin",
+            )
 
     token = create_access_token(subject=new_user.id, role=new_user.role)
     return Token(

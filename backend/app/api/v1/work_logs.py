@@ -37,6 +37,8 @@ from app.models.risk import (
 from app.models.task import TaskDependency
 from app.services.risk_service import project_today, safe_recompute
 from app.services.agenda_drift_service import analyze_and_persist_daily_update
+from app.services.github_verifier import verify_daily_update_commit
+from app.services.realtime import realtime_manager
 from app.services.excel_export import (
     XLSX_MEDIA_TYPE,
     daily_updates_workbook,
@@ -55,6 +57,7 @@ from app.schemas.work_log import (
     DailyUpdateSubmissionOut,
     DailyUpdateAgendaDriftOut,
     ExtractedSignalOut,
+    GitHubCommitVerificationOut,
 )
 
 router = APIRouter(tags=["Work Logs & Daily Updates"])
@@ -287,6 +290,12 @@ def create_work_log(
 
     db.commit()
     db.refresh(log)
+    if task.project.company_id is not None:
+        realtime_manager.publish_to_company(
+            task.project.company_id,
+            "WORK_LOG_SUBMITTED",
+            {"task_id": task.id, "project_id": task.project_id},
+        )
 
     return WorkLogOut.model_validate(log)
 
@@ -314,6 +323,64 @@ def list_daily_updates(
         DailyUpdateOut.model_validate(update)
         for update in updates
     ]
+
+
+@router.get(
+    "/daily-updates/{update_id}/github-verification",
+    response_model=GitHubCommitVerificationOut,
+)
+def get_daily_update_github_verification(
+    update_id: int,
+    refresh: bool = Query(default=False),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Read-only GitHub commit inspection for manager reviews (no automated scoring)."""
+    update = db.query(DailyUpdate).filter(DailyUpdate.id == update_id).first()
+    if not update:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Daily update not found.",
+        )
+
+    task = db.query(Task).filter(Task.id == update.task_id).first()
+    if not task:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Task not found.",
+        )
+
+    require_task_access(current_user, task)
+    is_reviewer = (
+        task.project.manager_id == current_user.id
+        or (
+            current_user.company_id is not None
+            and task.project.company_id == current_user.company_id
+            and is_company_admin(db, current_user, current_user.company_id)
+        )
+        or update.user_id == current_user.id
+    )
+    if not is_reviewer:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You are not authorized to verify this daily update's commit.",
+        )
+
+    if not update.github_commit_url:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This daily update does not include a GitHub commit URL.",
+        )
+
+    try:
+        result = verify_daily_update_commit(db, update, refresh=refresh)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
+        ) from exc
+
+    return GitHubCommitVerificationOut(**result)
 
 
 @router.get("/daily-updates/export")
@@ -597,6 +664,12 @@ def submit_daily_update(
     # agenda-analysis database failure must not roll back the daily update.
     db.commit()
     db.refresh(update)
+    if task.project.company_id is not None:
+        realtime_manager.publish_to_company(
+            task.project.company_id,
+            "DAILY_UPDATE_SUBMITTED",
+            {"task_id": task.id, "project_id": task.project_id, "update_id": update.id},
+        )
     response = DailyUpdateSubmissionOut.model_validate(update)
     try:
         safe_recompute(

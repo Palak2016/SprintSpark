@@ -114,3 +114,56 @@ class DailyUpdateOut(BaseModel):
 class DailyUpdateSubmissionOut(DailyUpdateOut):
     agenda_drift: Optional[DailyUpdateAgendaDriftOut] = None
     agenda_drift_note: Optional[str] = None
+
+
+class GitHubRepoInfoOut(BaseModel):
+    owner: str
+    name: str
+    full_name: str
+    html_url: str
+    is_private: Optional[bool] = None
+    default_branch: Optional[str] = None
+
+
+class GitHubCommitInfoOut(BaseModel):
+    sha: str
+    short_sha: str
+    html_url: str
+    message: str
+    author_name: Optional[str] = None
+    author_email: Optional[str] = None
+    author_login: Optional[str] = None
+    authored_at: Optional[str] = None
+    committer_name: Optional[str] = None
+    committed_at: Optional[str] = None
+    verified_signature: Optional[bool] = None
+    parent_shas: List[str] = Field(default_factory=list)
+
+
+class GitHubCommitStatsOut(BaseModel):
+    additions: int
+    deletions: int
+    total: int
+    files_changed: int
+
+
+class GitHubCommitFileOut(BaseModel):
+    filename: str
+    status: str
+    additions: int
+    deletions: int
+    changes: int
+    patch_preview: Optional[str] = None
+
+
+class GitHubCommitVerificationOut(BaseModel):
+    daily_update_id: int
+    commit_url: str
+    verified: bool
+    status: str
+    message: str
+    repository: Optional[GitHubRepoInfoOut] = None
+    commit: Optional[GitHubCommitInfoOut] = None
+    stats: Optional[GitHubCommitStatsOut] = None
+    files: List[GitHubCommitFileOut] = Field(default_factory=list)
+    checked_at: UTCDateTime

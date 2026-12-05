@@ -814,3 +814,112 @@ export interface TeamMemberAvailability {
     reason?: string;
   }[];
 }
+
+export interface CompanyRequestManagerOption {
+  id: number;
+  full_name: string;
+  email: string;
+  designation?: string | null;
+  has_phone: boolean;
+  has_android_push: boolean;
+}
+
+export interface NotificationDeliveryLog {
+  id: number;
+  channel: 'IN_APP' | 'FCM' | 'SMS' | 'WHATSAPP' | string;
+  destination?: string | null;
+  status: string;
+  provider: string;
+  provider_message_id?: string | null;
+  error_message?: string | null;
+  payload_preview?: string | null;
+  created_at: string;
+}
+
+export interface CompanyAdditionRequest {
+  id: number;
+  requester_id: number;
+  assigned_manager_id: number;
+  company_name: string;
+  industry?: string | null;
+  company_website?: string | null;
+  justification: string;
+  requester_notes?: string | null;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED' | string;
+  reviewed_by?: number | null;
+  reviewed_at?: string | null;
+  review_notes?: string | null;
+  created_company_id?: number | null;
+  created_company_join_code?: string | null;
+  action_web_url: string;
+  action_android_link: string;
+  created_at: string;
+  updated_at: string;
+  requester?: UserSimple | null;
+  requester_phone?: string | null;
+  assigned_manager?: UserSimple | null;
+  deliveries: NotificationDeliveryLog[];
+}
+
+export interface NotificationPreferences {
+  push_enabled: boolean;
+  sms_enabled: boolean;
+  whatsapp_enabled: boolean;
+  sms_number?: string | null;
+  whatsapp_number?: string | null;
+  account_phone_number?: string | null;
+  active_android_devices: number;
+  channels: {
+    fcm_configured: boolean;
+    sms_configured: boolean;
+    whatsapp_configured: boolean;
+    whatsapp_provider: string;
+  };
+}
+
+export interface GitHubCommitFile {
+  filename: string;
+  status: string;
+  additions: number;
+  deletions: number;
+  changes: number;
+  patch_preview?: string | null;
+}
+
+export interface GitHubCommitVerification {
+  daily_update_id: number;
+  commit_url: string;
+  verified: boolean;
+  status: 'VERIFIED' | 'NOT_FOUND' | 'UNAUTHORIZED' | 'RATE_LIMITED' | 'ERROR' | string;
+  message: string;
+  repository?: {
+    owner: string;
+    name: string;
+    full_name: string;
+    html_url: string;
+    is_private?: boolean | null;
+    default_branch?: string | null;
+  } | null;
+  commit?: {
+    sha: string;
+    short_sha: string;
+    html_url: string;
+    message: string;
+    author_name?: string | null;
+    author_email?: string | null;
+    author_login?: string | null;
+    authored_at?: string | null;
+    committer_name?: string | null;
+    committed_at?: string | null;
+    verified_signature?: boolean | null;
+    parent_shas: string[];
+  } | null;
+  stats?: {
+    additions: number;
+    deletions: number;
+    total: number;
+    files_changed: number;
+  } | null;
+  files: GitHubCommitFile[];
+  checked_at: string;
+}

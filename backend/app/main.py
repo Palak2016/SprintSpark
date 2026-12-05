@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -5,10 +6,12 @@ from app.core.config import settings
 from app.core.database import Base, engine
 import app.models as _models
 from app.api.v1 import api_v1_router
+from app.services.realtime import realtime_manager
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    realtime_manager.set_loop(asyncio.get_running_loop())
     Base.metadata.create_all(bind=engine)
     yield
 

@@ -111,42 +111,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
       return savedTheme;
     }
 
-    return 'dark';
+    return 'light';
   });
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     window.localStorage.setItem('workpilot_theme', theme);
   }, [theme]);
-
-  useEffect(() => {
-    const closeOpenMenus = () => {
-      navigationRef.current
-        ?.querySelectorAll<HTMLDetailsElement>('details[open]')
-        .forEach((menu) => {
-          menu.open = false;
-        });
-    };
-
-    const closeNavigationMenus = (event: MouseEvent) => {
-      if (!(event.target instanceof Element) || event.target.closest('details')) {
-        return;
-      }
-
-      closeOpenMenus();
-    };
-
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeOpenMenus();
-    };
-
-    document.addEventListener('mousedown', closeNavigationMenus);
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.removeEventListener('mousedown', closeNavigationMenus);
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, []);
 
   useEffect(() => {
     if (!accountMenuOpen && !quickstartOpen && !mobileNavOpen) return;
@@ -312,39 +283,37 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const menuItemClass =
-    'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-[#D8D0E7] transition-colors hover:bg-violet-500/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400';
+    'dashboard-account-menu-item flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2';
 
   const renderNavItem = (item: NavItem) => (
     <NavLink
       key={item.name}
       to={item.href}
       end={item.href === '/manager' || item.href === '/employee'}
-      onClick={(event) => {
+      onClick={() => {
         setMobileNavOpen(false);
-        event.currentTarget.closest('details')?.removeAttribute('open');
       }}
       className={({ isActive }) =>
-        `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+        `dashboard-nav-item flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
           isActive
-            ? 'bg-violet-500/15 text-white'
-            : 'text-[#B7ADC9] hover:bg-white/5 hover:text-white'
+            ? 'bg-slate-100 text-slate-950'
+            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'
         }`
       }
     >
       {({ isActive }) => (
         <>
-          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-            isActive ? 'bg-violet-500/20 text-violet-200' : 'bg-white/4 text-[#9487AA]'
+          <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${
+            isActive ? 'bg-white text-slate-800' : 'text-slate-500'
           }`}>
             <item.icon className="h-4 w-4" />
           </span>
           <span className="min-w-0 flex-1 truncate">{item.name}</span>
           {item.badge && (
-            <span className="rounded-md border border-violet-400/25 bg-violet-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-violet-200">
+            <span className="rounded-md bg-violet-50 px-1.5 py-0.5 text-[10px] font-semibold text-violet-700">
               {item.badge}
             </span>
           )}
-          {isActive && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-violet-300" />}
         </>
       )}
     </NavLink>
@@ -357,13 +326,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
         key={target}
         to={workspaceHome(target)}
         onClick={() => setMobileNavOpen(false)}
-        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[#D8D0E7] transition-colors hover:bg-white/5 hover:text-white"
+        className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/4 text-violet-200">
+        <span className="flex h-7 w-7 items-center justify-center rounded-md text-slate-500">
           <Icon className="h-4 w-4" />
         </span>
         <span className="min-w-0 flex-1 truncate">{WORKSPACE_LABELS[target]}</span>
-        <IconSidebarArrowUpRight className="h-4 w-4 text-[#8F83A7]" />
+        <IconSidebarArrowUpRight className="h-4 w-4 text-slate-400" />
       </NavLink>
     );
   };
@@ -371,64 +340,45 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <div
       ref={navigationRef}
-      className="dashboard-app-navigation relative border-b border-white/8 bg-[#100B1D] text-[#D8D0E7]"
+      className="dashboard-app-navigation relative border-r border-slate-200 bg-white text-slate-700"
     >
-      <div className="mx-auto flex min-h-17 max-w-450 items-center gap-4 px-4 sm:px-6 lg:px-8">
-        <div className="flex min-w-0 items-center overflow-hidden">
+      <div className="dashboard-sidebar-content flex min-h-screen flex-col gap-5 px-3 py-5">
+        <div className="dashboard-sidebar-brand flex min-w-0 items-center overflow-hidden px-2">
           <Logo size="sm" showText onDarkBackground />
         </div>
 
-        <div className="hidden min-w-0 items-center gap-2 border-l border-white/10 pl-4 xl:flex">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/5 text-violet-200">
+        <div className="dashboard-sidebar-workspace hidden min-w-0 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 lg:flex">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-slate-600 shadow-sm">
             {isAdminConsole
               ? <IconSidebarBuilding2 className="h-4 w-4" />
               : <IconSidebarCompass className="h-4 w-4" />}
           </span>
           <span className="min-w-0">
-            <span className="block text-[9px] font-semibold uppercase tracking-[0.14em] text-[#8F83A7]">
+            <span className="block text-[10px] font-medium text-slate-500">
               Workspace
             </span>
-            <span className="mt-0.5 block max-w-37.5 truncate text-xs font-semibold text-white">
+            <span className="mt-0.5 block max-w-37.5 truncate text-xs font-semibold text-slate-900">
               {workspaceLabel ?? (isManager ? 'Manager workspace' : 'My workspace')}
             </span>
           </span>
         </div>
 
-        <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex" aria-label="Primary navigation">
-          {navigationGroups.map((group) => {
-            const groupActive = group.items.some((item) =>
-              location.pathname === item.href
-              || (item.href !== '/manager' && item.href !== '/employee' && location.pathname.startsWith(`${item.href}/`))
-            );
-            return (
-              <details key={group.label} name="workspace-navigation" className="group relative">
-                <summary className={`flex cursor-pointer list-none items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors [&::-webkit-details-marker]:hidden ${
-                  groupActive ? 'bg-white/8 text-white' : 'text-[#B7ADC9] hover:bg-white/5 hover:text-white'
-                }`}>
-                  {group.label}
-                  <IconSidebarChevronRight className="h-3.5 w-3.5 rotate-90 transition-transform group-open:-rotate-90" />
-                </summary>
-                <div className="absolute left-0 top-full z-50 mt-2 w-64 rounded-2xl border border-white/9 bg-[#19112B] p-2 shadow-[0_18px_55px_rgba(0,0,0,0.4)]">
-                  <p className="px-3 pb-2 pt-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#76698D]">
-                    {group.label}
-                  </p>
-                  {group.items.map(renderNavItem)}
-                </div>
-              </details>
-            );
-          })}
+        <nav className="dashboard-primary-navigation hidden min-w-0 flex-1 flex-col gap-5 lg:flex" aria-label="Workspace navigation">
+          {navigationGroups.map((group) => (
+            <section key={group.label} className="space-y-1">
+              <h2 className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                {group.label}
+              </h2>
+              {group.items.map(renderNavItem)}
+            </section>
+          ))}
           {switchTargets.length > 0 && (
-            <details name="workspace-navigation" className="group relative">
-              <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-[#B7ADC9] transition-colors hover:bg-white/5 hover:text-white [&::-webkit-details-marker]:hidden">
-                <IconSidebarArrowLeftRight className="h-4 w-4" />
-                Workspaces
-                <IconSidebarChevronRight className="h-3.5 w-3.5 rotate-90 transition-transform group-open:-rotate-90" />
-              </summary>
-              <div className="absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl border border-white/9 bg-[#19112B] p-2 shadow-[0_18px_55px_rgba(0,0,0,0.4)]">
-                <p className="px-3 pb-2 pt-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#76698D]">Switch workspace</p>
-                {switchTargets.map(renderWorkspaceItem)}
-              </div>
-            </details>
+            <section className="space-y-1 border-t border-slate-200 pt-4">
+              <h2 className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                Switch workspace
+              </h2>
+              {switchTargets.map(renderWorkspaceItem)}
+            </section>
           )}
         </nav>
 
@@ -441,13 +391,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             setAccountMenuOpen(false);
             setThemeMenuOpen(false);
           }}
-          className="ml-auto inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-xs font-semibold text-[#D8D0E7] transition hover:bg-white/8 lg:hidden"
+          className="dashboard-sidebar-toggle ml-auto inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 lg:hidden"
         >
           Menu
           <IconSidebarChevronRight className={`h-3.5 w-3.5 transition-transform ${mobileNavOpen ? '-rotate-90' : 'rotate-90'}`} />
         </button>
 
-        <div ref={accountMenuRef} className="relative shrink-0">
+        <div ref={accountMenuRef} className="dashboard-account-area relative shrink-0">
           <button
             type="button"
             aria-label="Open account menu"
@@ -458,7 +408,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               setThemeMenuOpen(false);
               setMobileNavOpen(false);
             }}
-            className="flex items-center gap-2 rounded-xl border border-white/8 bg-white/3.5 p-1.5 pr-2.5 text-left transition hover:bg-white/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+            className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-1.5 pr-2.5 text-left transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
           >
             <AccountAvatar
               key={user?.email}
@@ -466,18 +416,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
               avatarUrl={user?.avatar_url}
               size="small"
             />
-            <span className="hidden min-w-0 text-left xl:block">
-              <span className="dashboard-account-name block max-w-32.5 truncate text-xs font-semibold text-[#E9D5FF]">{user?.full_name || 'Your account'}</span>
-              <span className="dashboard-account-label mt-0.5 block text-[9px] font-semibold uppercase tracking-[0.12em] text-violet-200">Account</span>
+            <span className="hidden min-w-0 text-left lg:block">
+              <span className="dashboard-account-name block max-w-32.5 truncate text-xs font-semibold text-slate-900">{user?.full_name || 'Your account'}</span>
+              <span className="dashboard-account-label mt-0.5 block text-[10px] text-slate-500">Account</span>
             </span>
-            <IconSidebarChevronRight className={`hidden h-3.5 w-3.5 text-[#8F83A7] transition-transform xl:block ${accountMenuOpen ? '-rotate-90' : 'rotate-90'}`} />
+            <IconSidebarChevronRight className={`hidden h-3.5 w-3.5 text-slate-400 transition-transform lg:block ${accountMenuOpen ? '-rotate-90' : 'rotate-90'}`} />
           </button>
 
         {/* Account Dropdown */}
         {accountMenuOpen && (
-          <div className="absolute right-0 top-full z-50 mt-3 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-violet-300/15 bg-[#19112B] p-2 text-white shadow-[0_16px_60px_rgba(0,0,0,0.5)]">
+          <div className="dashboard-account-menu absolute right-0 top-full z-50 mt-3 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border p-2">
             {/* User Details */}
-            <div className="mb-2 flex items-center gap-3 rounded-xl border border-white/5 bg-white/3.5 p-3">
+            <div className="dashboard-account-summary mb-2 flex items-center gap-3 rounded-xl border p-3">
               <AccountAvatar
                 key={user?.email}
                 email={user?.email}
@@ -486,13 +436,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
               />
 
               <div className="min-w-0 flex-1">
-                <p className="dashboard-account-name truncate text-sm font-semibold text-[#E9D5FF]">
+                <p className="dashboard-account-menu-name dashboard-account-name truncate text-sm font-semibold">
                   {user?.full_name || 'Your account'}
                 </p>
-                <p className="truncate text-xs text-[#A99DBD]">
+                <p className="dashboard-account-menu-email truncate text-xs">
                   {user?.email}
                 </p>
-                <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-violet-300">
+                <p className="dashboard-account-menu-role mt-1 text-[10px] font-medium uppercase tracking-wider">
                   {[
                     canOpen('admin') && 'Company Admin',
                     canOpen('manager') && 'Manager',
@@ -563,16 +513,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <button
                       key={option}
                       type="button"
+                      aria-pressed={theme === option}
                       onClick={() => setTheme(option)}
-                      className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm capitalize transition-colors ${
-                        theme === option
-                          ? 'bg-violet-500/15 text-violet-200'
-                          : 'text-[#B7ADC9] hover:bg-white/5 hover:text-white'
-                      }`}
+                      className="dashboard-account-menu-item dashboard-account-theme-option flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm capitalize transition-colors"
                     >
                       <span>{option}</span>
                       {theme === option && (
-                        <IconSidebarCheck className="h-4 w-4 text-violet-300" />
+                        <IconSidebarCheck className="dashboard-account-theme-check h-4 w-4" />
                       )}
                     </button>
                   ))}
@@ -609,7 +556,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 type="button"
                 role="menuitem"
                 onClick={handleLogout}
-                className="dashboard-account-logout flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-rose-300 transition-colors hover:bg-rose-500/10 hover:text-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                className="dashboard-account-menu-item dashboard-account-logout flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2"
               >
                 <IconSidebarLogOut className="h-4 w-4" />
                 <span>Log out</span>
@@ -622,11 +569,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {mobileNavOpen && (
-        <div className="dashboard-mobile-nav border-t border-white/8 bg-[#19112B] px-4 py-4 shadow-[0_18px_40px_rgba(0,0,0,0.24)] lg:hidden sm:px-6">
-          <div className="mx-auto max-w-450">
+        <div className="dashboard-mobile-nav border-t border-slate-200 bg-white px-4 py-4 shadow-lg lg:hidden sm:px-6">
+          <div>
             {navigationGroups.map((group) => (
               <section key={group.label} className="mb-4 last:mb-0">
-                <h2 className="mb-2 px-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#76698D]">
+                <h2 className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
                   {group.label}
                 </h2>
                 <div className="grid gap-1 sm:grid-cols-2">
@@ -635,8 +582,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </section>
             ))}
             {switchTargets.length > 0 && (
-              <section className="mt-4 border-t border-white/8 pt-4">
-                <h2 className="mb-2 px-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#76698D]">
+              <section className="mt-4 border-t border-slate-200 pt-4">
+                <h2 className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
                   Switch workspace
                 </h2>
                 <div className="grid gap-1 sm:grid-cols-2">
@@ -655,7 +602,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby="quickstart-title"
-            className="w-full max-w-md rounded-2xl border border-violet-300/20 bg-[#19112B] p-6 text-white shadow-[0_20px_80px_rgba(0,0,0,0.55)]"
+            className="dashboard-quickstart w-full max-w-md rounded-2xl border border-violet-300/20 bg-[#19112B] p-6 text-white shadow-[0_20px_80px_rgba(0,0,0,0.55)]"
           >
             <div className="flex items-start justify-between gap-4">
               <div>

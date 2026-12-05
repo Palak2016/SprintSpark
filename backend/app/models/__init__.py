@@ -19,6 +19,13 @@ from app.models.company_access import (
     CompanyInvitation,
 )
 from app.models.assistant import AssistantConversation, AssistantDocument, AssistantDraft
+from app.models.company_notifications import (
+    CompanyAdditionRequest,
+    GitHubCommitVerification,
+    NotificationDeliveryLog,
+    NotificationDeviceToken,
+    UserNotificationPreference,
+)
 
 __all__ = [
     "Base",
@@ -55,4 +62,9 @@ __all__ = [
     "AssistantDocument",
     "AssistantDraft",
     "AssistantConversation",
+    "CompanyAdditionRequest",
+    "NotificationDeviceToken",
+    "UserNotificationPreference",
+    "NotificationDeliveryLog",
+    "GitHubCommitVerification",
 ]

@@ -289,12 +289,8 @@ export const Signup: React.FC = () => {
       setProfilePhotoError('Wait for your photo to finish preparing.');
       return;
     }
-    if (techStackOptionsLoading || techStackOptions.length === 0) {
-      setErrorMessage(techStackOptionsError ?? 'Technology options are still loading. Try again shortly.');
-      return;
-    }
     if (techStack.length === 0) {
-      setErrorMessage('Select at least one technology you work with.');
+      setErrorMessage('Select or enter at least one technology you work with.');
       return;
     }
 
@@ -579,7 +575,7 @@ export const Signup: React.FC = () => {
           <div className="p-5 sm:p-6">
             <div className="mb-5 flex items-end justify-between gap-4" aria-label={`Signup step ${step} of 3`}>
               <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5B4694]">
+                <p className="signup-eyebrow text-[10px] font-semibold uppercase tracking-[0.16em]">
                   {step === 1 ? 'Your profile' : step === 2 ? 'Account security' : 'Email verification'}
                 </p>
                 <h1 className="mt-1 hidden text-2xl font-bold tracking-tight text-white lg:block">
@@ -875,27 +871,37 @@ export const Signup: React.FC = () => {
                   </div>
                 </div>
 
-                <fieldset className="space-y-2 rounded-2xl border border-white/10 bg-white/2.5 p-4">
+                <fieldset className="space-y-2.5 rounded-2xl border border-white/10 bg-white/2.5 p-4">
                   <legend className="px-1 text-xs font-bold uppercase tracking-[0.12em] text-[#D1D3D6]">
                     Your technology stack *
                   </legend>
-                  <p className="text-[11px] leading-5 text-[#AEB4BA]">
-                    Choose the technologies you work with. WorkPilot uses these selections to match you with relevant project tasks.
+                  <p className="text-xs leading-5 text-[#AEB4BA]">
+                    Choose technologies from the catalog or add your own custom tools. WorkPilot uses these selections to match you with relevant project tasks.
                   </p>
-                  {techStackOptions.length > 0 ? (
-                    <TechStackPicker
-                      idPrefix="signup-tech-stack"
-                      options={techStackOptions}
-                      selected={techStack}
-                      onChange={setTechStack}
-                    />
-                  ) : (
+                  <TechStackPicker
+                    idPrefix="signup-tech-stack"
+                    options={techStackOptions}
+                    selected={techStack}
+                    onChange={setTechStack}
+                  />
+                  {techStackOptionsLoading && (
                     <p role="status" className="text-xs text-[#AEB4BA]">
-                      {techStackOptionsLoading ? 'Loading technology options…' : techStackOptionsError}
+                      Loading catalog suggestions… You can type and add custom technologies right away.
                     </p>
                   )}
-                  {techStack.length === 0 && techStackOptions.length > 0 && (
-                    <p className="text-[11px] text-amber-200">Select at least one option to continue.</p>
+                  {!techStackOptionsLoading && techStackOptionsError && (
+                    <p role="status" className="text-xs text-[#AEB4BA]">
+                      Catalog suggestions are unavailable right now. You can still enter custom technologies above.
+                    </p>
+                  )}
+                  {techStack.length === 0 && (
+                    <div
+                      role="status"
+                      className="signup-warning-note flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium"
+                    >
+                      <IconAlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Select or add at least one technology to continue.</span>
+                    </div>
                   )}
                 </fieldset>
 

@@ -39,12 +39,6 @@ export const ProfileSettingsView: React.FC = () => {
     setSkills(user?.skills?.split(',').map((skill) => skill.trim()).filter(Boolean) ?? []);
   }, [user?.skills]);
 
-  useEffect(() => {
-    if (techStackOptions.length > 0) {
-      setSkills((current) => current.filter((skill) => techStackOptions.includes(skill)));
-    }
-  }, [techStackOptions]);
-
   const saveSkills = async () => {
     if (skills.length === 0) {
       setSkillsMessageError(true);
@@ -198,21 +192,25 @@ export const ProfileSettingsView: React.FC = () => {
             Select the technologies you work with. Project drafts use these options to add suitable teammates and match tasks.
           </p>
         </div>
-        {techStackOptions.length > 0 ? (
-          <TechStackPicker
-            idPrefix="profile-tech-stack"
-            options={techStackOptions}
-            selected={skills}
-            onChange={setSkills}
-          />
-        ) : (
+        <TechStackPicker
+          idPrefix="profile-tech-stack"
+          options={techStackOptions}
+          selected={skills}
+          onChange={setSkills}
+        />
+        {techStackOptionsLoading && (
           <p role="status" className="text-xs text-[#A99DBD]">
-            {techStackOptionsLoading ? 'Loading technology options…' : techStackOptionsError}
+            Loading catalog suggestions… You can still add custom technologies.
           </p>
         )}
-        <div className="flex items-center justify-between gap-3">
-          <p role="status" className={`text-[11px] ${skillsMessageError ? 'text-rose-300' : 'text-emerald-300'}`}>{skillsMessage}</p>
-          <button type="button" onClick={() => void saveSkills()} disabled={savingSkills || techStackOptionsLoading || techStackOptions.length === 0 || skills.length === 0} className="rounded-xl bg-violet-500/20 px-4 py-2 text-xs font-semibold text-violet-100 hover:bg-violet-500/30 disabled:opacity-50">
+        {!techStackOptionsLoading && techStackOptionsError && (
+          <p role="status" className="text-xs text-[#A99DBD]">
+            Catalog suggestions could not be loaded. Custom technology entries are still supported.
+          </p>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p role="status" className={`text-xs font-medium ${skillsMessageError ? 'text-rose-300' : 'text-emerald-300'}`}>{skillsMessage}</p>
+          <button type="button" onClick={() => void saveSkills()} disabled={savingSkills || skills.length === 0} className="rounded-xl bg-violet-500/20 px-4 py-2 text-xs font-semibold text-violet-100 hover:bg-violet-500/30 disabled:opacity-50">
             {savingSkills ? 'Saving…' : 'Save skills'}
           </button>
         </div>

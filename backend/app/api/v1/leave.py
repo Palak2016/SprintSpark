@@ -23,6 +23,7 @@ from app.schemas.leave import (
 
 from app.models.risk import RiskTrigger
 from app.services.risk_service import project_ids_for_user, recompute_many
+from app.services.realtime import realtime_manager
 
 router = APIRouter(tags=["Leave Management & Availability"])
 
@@ -293,6 +294,12 @@ def submit_leave_request(
         )
         db.add(notif)
     db.commit()
+    if current_user.company_id is not None:
+        realtime_manager.publish_to_company(
+            current_user.company_id,
+            "LEAVE_REQUEST_CREATED",
+            {"leave_id": leave.id},
+        )
 
     return LeaveRequestOut.model_validate(leave)
 
