@@ -113,7 +113,7 @@ export const RecoveryReviewModal: React.FC<RecoveryReviewModalProps> = ({
       subtitle={`Recovery Proposal #${proposal.id} • ${formatLabel(proposal.status)}`}
       maxWidth="4xl"
     >
-      <div className="space-y-6 bg-[#130D21] text-[#FAF8FF]">
+      <div className="recovery-review-content space-y-6 bg-[#130D21] text-[#FAF8FF]">
         {/* Proposal Status */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -171,7 +171,7 @@ export const RecoveryReviewModal: React.FC<RecoveryReviewModalProps> = ({
               </p>
 
               {proposal.rationale && (
-                <blockquote className="mt-4 rounded-xl border-l-2 border-violet-400/60 bg-[#130D21]/60 px-3 py-2.5 text-xs italic leading-5 text-[#B7ADC9]">
+                <blockquote className="recovery-review-rationale mt-4 rounded-xl border-l-2 border-violet-400/60 bg-[#130D21]/60 px-3 py-2.5 text-xs italic leading-5 text-[#B7ADC9]">
                   “{proposal.rationale}”
                 </blockquote>
               )}

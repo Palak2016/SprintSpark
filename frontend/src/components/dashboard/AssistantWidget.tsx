@@ -298,14 +298,14 @@ export const AssistantWidget: React.FC = () => {
           onKeyDown={(event) => {
             if (event.key === 'Escape') setOpen(false);
           }}
-          className="mb-3 flex h-[min(44rem,calc(100dvh-5.5rem))] w-[min(28rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-violet-300/20 bg-[#19112B] shadow-[0_20px_70px_rgba(0,0,0,0.55)]"
+          className="assistant-panel mb-3 flex h-[min(44rem,calc(100dvh-5.5rem))] w-[min(28rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-violet-300/20 bg-[#19112B] shadow-[0_20px_70px_rgba(0,0,0,0.55)]"
         >
           <header className="shrink-0 border-b border-white/8 bg-violet-500/8 px-4 py-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-2.5">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-violet-300/15 bg-violet-400/10 text-lg text-violet-200" aria-hidden="true">✦</span>
                 <div className="min-w-0">
-                  <h2 className="text-sm font-semibold text-white">WorkPilot AI</h2>
+                  <h2 className="assistant-panel-title text-sm font-semibold text-white">WorkPilot AI</h2>
                   <p className="mt-0.5 truncate text-[10px] text-[#A99DBD]">
                     {busy ? busyLabel : 'Grounded in your workspace'}
                   </p>

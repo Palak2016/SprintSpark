@@ -2153,3 +2153,31 @@
     animation: none;
   }
 }
+
+:root[data-theme='light'] .workpilot-logo-icon {
+  background-color: var(--ui-accent) !important;
+  border-color: var(--ui-accent) !important;
+  color: #ffffff !important;
+}
+
+:root[data-theme='light'] .workpilot-logo-icon svg {
+  color: #ffffff !important;
+  stroke: currentColor !important;
+}
+
+:root[data-theme='light'] .assistant-panel-title {
+  color: var(--ui-text) !important;
+  -webkit-text-fill-color: var(--ui-text) !important;
+}
+
+:root[data-theme='light'] .dashboard-layout.dashboard-layout .dashboard-topbar-notification-control svg.dashboard-topbar-icon {
+  color: #1f485d !important;
+  stroke: currentColor !important;
+  stroke-width: 2.6 !important;
+}
+
+:root[data-theme='light'] .recovery-review-rationale {
+  background-color: var(--ui-surface-raised) !important;
+  border-left-color: var(--ui-accent) !important;
+  color: var(--ui-text) !important;
+}
