@@ -26,6 +26,7 @@ from app.services.recovery_scheduler import (
     remaining_hours,
     to_date,
 )
+from app.services.recovery_resources import eligible_company_candidates
 
 APPLYABLE_ACTION_TYPES = {
     "REASSIGN",
@@ -164,9 +165,23 @@ def validate_action(
             errors.append("Reassignment needs a valid assignee_id.")
             return normalized, _validation("INVALID", errors, warnings)
         member = members.get(new_id)
+        candidate = next(
+            (
+                employee
+                for employee in eligible_company_candidates(context, leaves, today)
+                if employee["user_id"] == new_id
+                and task_id in employee["eligible_task_ids"]
+            ),
+            None,
+        )
         if member is None:
-            errors.append(f"User {new_id} is not a member of this project.")
-            return normalized, _validation("INVALID", errors, warnings)
+            if candidate is None:
+                errors.append(
+                    f"User {new_id} is not a member of this project and is not "
+                    "an eligible company employee for this task."
+                )
+                return normalized, _validation("INVALID", errors, warnings)
+            member = candidate
         if new_id == task.get("assignee_id"):
             errors.append("Task is already assigned to that person.")
             return normalized, _validation("INVALID", errors, warnings)
@@ -185,16 +200,61 @@ def validate_action(
                 f"day(s) in this task's window ({overlap[0].isoformat()} to "
                 f"{overlap[-1].isoformat()})."
             )
-        available = capacity_hours(new_id, window_start, window_end, leave_days)
-        committed = 0.0
-        for other in tasks.values():
-            if other["id"] == task_id or other.get("assignee_id") != new_id or not is_open(other):
-                continue
-            o_start = max(to_date(other.get("start_date")) or today, today)
-            o_end = max(to_date(other.get("due_date")) or today, o_start)
-            if o_end < window_start or o_start > window_end:
-                continue
-            committed += remaining_hours(other)
+        if candidate:
+            available = candidate["capacity_hours_until_target"]
+            committed = candidate["company_remaining_hours"]
+            if committed + remaining_hours(task) > available:
+                errors.append(
+                    f"{member.get('name')} would exceed company-wide capacity "
+                    "before the project target date."
+                )
+                return normalized, _validation("INVALID", errors, warnings)
+
+            matched_skills = (
+                candidate.get("matched_skills_by_task", {}).get(str(task_id))
+                or candidate.get("matched_skills_by_task", {}).get(task_id)
+                or []
+            )
+            window_capacity = candidate.get(
+                "task_window_capacity_by_task", {}
+            ).get(str(task_id), 0.0)
+            window_workload = candidate.get(
+                "task_window_workload_by_task", {}
+            ).get(str(task_id), 0.0)
+            current_workload = context.get("company_workload_by_user", {}).get(
+                str(task.get("assignee_id")), {}
+            ).get("remaining_hours")
+            current_load_note = (
+                f" The current assignee has {float(current_workload):.1f}h of "
+                "company-wide remaining work."
+                if current_workload is not None
+                else ""
+            )
+            skill_note = ", ".join(skill[:60] for skill in matched_skills[:3])
+            evidence = _clip(
+                f"{member.get('name')} has no other active project; "
+                f"{skill_note} matches the task/project text, and "
+                f"their company-wide load is {committed:.1f}h against "
+                f"{available:.1f}h capacity through {target_end.isoformat() if target_end else 'the target date'}. "
+                f"The task is due {task.get('due_date')}; existing work in its window "
+                f"is {window_workload:.1f}h against {window_capacity:.1f}h capacity."
+                f"{current_load_note} Manager approval will add them to this project.",
+                380,
+            )
+            normalized["reason"] = _clip(
+                f"{evidence} Planner rationale: {normalized['reason']}"
+            )
+        else:
+            available = capacity_hours(new_id, window_start, window_end, leave_days)
+            committed = 0.0
+            for other in tasks.values():
+                if other["id"] == task_id or other.get("assignee_id") != new_id or not is_open(other):
+                    continue
+                o_start = max(to_date(other.get("start_date")) or today, today)
+                o_end = max(to_date(other.get("due_date")) or today, o_start)
+                if o_end < window_start or o_start > window_end:
+                    continue
+                committed += remaining_hours(other)
         needed = remaining_hours(task)
         if committed + needed > available:
             warnings.append(

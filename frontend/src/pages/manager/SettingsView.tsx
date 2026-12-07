@@ -35,6 +35,7 @@ const cardClass =
 export const SettingsView: React.FC = () => {
   const {
     activeProject,
+    upsertProject,
     refreshActiveProject,
     refreshProjects,
   } = useProject();
@@ -100,11 +101,12 @@ export const SettingsView: React.FC = () => {
     setErrorMessage(null);
 
     try {
-      await api.updateProject(activeProject.id, {
+      const updatedProject = await api.updateProject(activeProject.id, {
         name: name.trim(),
         description: description.trim(),
         status: status as (typeof PROJECT_STATUSES)[number],
       });
+      upsertProject(updatedProject);
 
       await refreshActiveProject();
       await refreshProjects();

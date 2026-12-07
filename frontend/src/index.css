@@ -2253,3 +2253,24 @@
   border-left-color: var(--ui-accent) !important;
   color: var(--ui-text) !important;
 }
+
+:root[data-theme='light'] .recovery-review-content [class~="text-white"]:not([class*="bg-emerald-"]):not([class*="bg-violet-"]) {
+  color: var(--ui-text) !important;
+}
+
+:root[data-theme='light'] .recovery-review-content [class*="text-amber-"] {
+  color: var(--ui-warning) !important;
+}
+
+:root[data-theme='light'] .recovery-review-content [class*="text-emerald-"] {
+  color: var(--ui-success) !important;
+}
+
+:root[data-theme='light'] .recovery-review-content [class*="text-rose-"] {
+  color: var(--ui-danger) !important;
+}
+
+:root[data-theme='light'] .recovery-review-content .recovery-review-icon {
+  color: var(--ui-accent-strong) !important;
+  stroke: currentColor;
+}

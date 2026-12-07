@@ -28,7 +28,7 @@ const createWelcomeMessage = (): Message => ({
 
 export const AssistantWidget: React.FC = () => {
   const { user } = useAuth();
-  const { projects, refreshProjects } = useProject();
+  const { projects, upsertProject, refreshProjects } = useProject();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([createWelcomeMessage()]);
   const [message, setMessage] = useState('');
@@ -207,9 +207,14 @@ export const AssistantWidget: React.FC = () => {
       setDraft(null);
       setUploadedDocumentIds([]);
       setUploadLabel('');
-      await refreshProjects().catch((refreshError) => {
-        console.error('Could not refresh projects after assistant creation:', refreshError);
-      });
+      try {
+        upsertProject(await api.getProject(created.project_id));
+      } catch (projectLoadError) {
+        console.error('Could not load the assistant-created project:', projectLoadError);
+        await refreshProjects().catch((refreshError) => {
+          console.error('Could not refresh projects after assistant creation:', refreshError);
+        });
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create the project.');
     } finally {
@@ -512,7 +517,7 @@ export const AssistantWidget: React.FC = () => {
               </div>
               <p className="text-[10px] leading-4 text-[#B7ADC9]">{draft.plan.description}</p>
               <p className="text-[10px] text-violet-200">
-                Team: {draft.plan.members.map((member) => member.member_name ?? `Member ${member.user_id}`).join(', ')}
+                Project members: {draft.plan.members.map((member) => `${member.member_name ?? `Member ${member.user_id}`} (${member.role_in_project})`).join(', ')}
               </p>
               <ul className="space-y-1 text-[10px] text-[#D8D0E7]">
                 {draft.plan.tasks.slice(0, 5).map((task, index) => (

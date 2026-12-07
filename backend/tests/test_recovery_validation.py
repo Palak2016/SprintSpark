@@ -56,6 +56,78 @@ def test_rejects_reassignment_to_non_member():
     assert "not a member" in result["rejected"][0]["validation"]["errors"][0]
 
 
+def test_reassigns_to_idle_company_employee_only_for_matched_tasks():
+    context = _context()
+    context["company_workload_by_user"] = {
+        "10": {"remaining_hours": 20.0, "open_task_count": 2},
+    }
+    context["company_employees"] = [{
+        "user_id": 12,
+        "name": "Cara",
+        "skills": ["Python"],
+        "active_project_count": 0,
+        "company_open_task_count": 0,
+        "company_remaining_hours": 0.0,
+        "matched_skills_by_task": {"1": ["Python"]},
+    }]
+
+    action = {
+        "action_type": "REASSIGN",
+        "task_id": 1,
+        "proposed_values": {"assignee_id": 12},
+        "reason": "The current assignee has other work.",
+    }
+    result = validate_plan([action], context, [], TODAY)
+
+    assert not result["rejected"]
+    reassignment = result["accepted"][0]
+    assert reassignment["proposed_values"]["assignee_name"] == "Cara"
+    assert "Python matches" in reassignment["reason"]
+    assert "company-wide load is 0.0h" in reassignment["reason"]
+
+    unmatched = validate_plan(
+        [{**action, "task_id": 2}], context, [], TODAY
+    )
+    assert "not a member" in unmatched["rejected"][0]["validation"]["errors"][0]
+
+
+def test_candidate_is_rejected_when_existing_work_would_put_task_window_over_capacity():
+    context = _context()
+    context["company_workload_by_user"] = {
+        "10": {"remaining_hours": 40.0, "open_task_count": 2},
+        "12": {
+            "remaining_hours": 25.0,
+            "open_task_count": 1,
+            "tasks": [{
+                "id": 99,
+                "project_id": 2,
+                "status": "IN_PROGRESS",
+                "estimated_hours": 25,
+                "progress_pct": 0,
+                "start_date": "2026-10-19",
+                "due_date": "2026-10-23",
+            }],
+        },
+    }
+    context["company_employees"] = [{
+        "user_id": 12,
+        "name": "Cara",
+        "skills": ["Python"],
+        "active_project_count": 0,
+        "company_open_task_count": 1,
+        "company_remaining_hours": 25.0,
+        "matched_skills_by_task": {"1": ["Python"]},
+    }]
+
+    result = validate_plan([{
+        "action_type": "REASSIGN",
+        "task_id": 1,
+        "proposed_values": {"assignee_id": 12},
+    }], context, [], TODAY)
+
+    assert "not a member" in result["rejected"][0]["validation"]["errors"][0]
+
+
 def test_reassignment_warns_about_leave_and_rebuilds_original_values():
     leave = [{"user_id": 11, "start_date": "2026-10-20", "end_date": "2026-10-21"}]
     result = _one({

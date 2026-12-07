@@ -5,6 +5,21 @@ def _auth(token):
     return {"Authorization": f"Bearer {token}"}
 
 
+def test_github_commit_url_accepts_any_owner_repo_and_commit_page_suffix():
+    from app.services.github_verifier import parse_github_commit_url
+
+    url = (
+        "https://github.com/acme-platform/issue_tracker/commit/"
+        "abcdef1234567890?diff=split#diff-example"
+    )
+
+    assert parse_github_commit_url(url) == (
+        "acme-platform",
+        "issue_tracker",
+        "abcdef1234567890",
+    )
+
+
 def test_github_commit_verification_returns_factual_details_without_scoring(
     client,
     employee_token,

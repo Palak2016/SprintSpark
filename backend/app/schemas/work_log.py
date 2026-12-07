@@ -36,28 +36,31 @@ class DailyUpdateCreate(BaseModel):
     is_blocked: bool = False
     blocker_notes: Optional[str] = None
     update_notes: str = Field(..., min_length=5, max_length=4000)
-    github_commit_url: str = Field(..., min_length=1, max_length=2048)
+    github_commit_url: Optional[str] = Field(None, max_length=2048)
     date: Optional[date] = None
 
     @field_validator("github_commit_url")
     @classmethod
-    def validate_github_commit_url(cls, value: str) -> str:
-        parsed = urlsplit(value.strip())
+    def validate_github_commit_url(cls, value: Optional[str]) -> Optional[str]:
+        if value is None or not value.strip():
+            return None
+
+        value = value.strip()
+        parsed = urlsplit(value)
         if (
             parsed.scheme != "https"
             or parsed.netloc.lower() != "github.com"
-            or parsed.query
-            or parsed.fragment
             or not re.fullmatch(
                 r"/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/commit/[0-9a-fA-F]{7,64}/?",
                 parsed.path,
             )
         ):
             raise ValueError(
-                "Provide an HTTPS GitHub commit URL, such as "
-                "https://github.com/owner/repository/commit/abc1234."
+                "Provide a direct HTTPS GitHub commit-page URL with the actual "
+                "owner, repository, and commit SHA, such as "
+                "https://github.com/acme/project/commit/0123456789abcdef0123456789abcdef01234567."
             )
-        return value.strip()
+        return value
 
 
 class DailyUpdateProgressAnalysisRequest(BaseModel):

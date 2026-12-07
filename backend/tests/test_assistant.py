@@ -5,7 +5,7 @@ from app.models.assistant import AssistantDocument
 from app.models.company_access import CompanyAdmin
 from app.models.project import Project
 from app.models.task import Task
-from app.models.user import ManagerApprovalStatus, User
+from app.models.user import ManagerApprovalStatus, User, UserRole
 
 
 def _headers(token: str) -> dict:
@@ -215,7 +215,7 @@ def test_manager_can_generate_and_confirm_document_project_plan(
 ):
     manager = db_session.query(User).filter(User.id == 1).one()
     company_id = manager.company_id
-    manager.skills = "PostgreSQL"
+    manager.skills = "Python"
     mismatched_member = db_session.query(User).filter(User.id == 2).one()
     mismatched_member.skills = "React"
     matched_member = User(
@@ -228,7 +228,27 @@ def test_manager_can_generate_and_confirm_document_project_plan(
         skills="Python",
         approval_status=ManagerApprovalStatus.APPROVED.value,
     )
-    db_session.add(matched_member)
+    second_matched_member = User(
+        email="python.specialist2@example.com",
+        hashed_password="not-used",
+        full_name="Second Python Specialist",
+        role=UserRole.EMPLOYEE.value,
+        company_id=company_id,
+        company_name="WorkPilot AI",
+        skills="Python",
+        approval_status=ManagerApprovalStatus.APPROVED.value,
+    )
+    admin = User(
+        email="company.admin@example.com",
+        hashed_password="not-used",
+        full_name="Company Admin",
+        role=UserRole.ADMIN.value,
+        company_id=company_id,
+        company_name="WorkPilot AI",
+        skills="Python",
+        approval_status=ManagerApprovalStatus.APPROVED.value,
+    )
+    db_session.add_all([matched_member, second_matched_member, admin])
     db_session.flush()
     document = AssistantDocument(
         company_id=company_id,
@@ -254,7 +274,16 @@ def test_manager_can_generate_and_confirm_document_project_plan(
             "start_date": today.isoformat(),
             "due_date": (today + timedelta(days=5)).isoformat(),
             "skills_required": ["Python"],
-            "assignee_id": 2,
+            "assignee_id": manager.id,
+        }, {
+            "title": "Add API tests",
+            "description": "Test the documented service endpoints.",
+            "priority": "HIGH",
+            "estimated_hours": 6,
+            "start_date": today.isoformat(),
+            "due_date": (today + timedelta(days=7)).isoformat(),
+            "skills_required": ["Python"],
+            "assignee_id": manager.id,
         }],
     }
 
@@ -272,9 +301,15 @@ def test_manager_can_generate_and_confirm_document_project_plan(
     draft = draft_response.json()
     assert draft["plan"]["name"] == "Internal API"
     assert draft["plan"]["tasks"][0]["assignee_id"] == matched_member.id
+    assert draft["plan"]["tasks"][1]["assignee_id"] == second_matched_member.id
+    assert all(
+        task["assignee_id"] not in {manager.id, admin.id}
+        for task in draft["plan"]["tasks"]
+    )
     assert {member["user_id"] for member in draft["plan"]["members"]} == {
         manager.id,
         matched_member.id,
+        second_matched_member.id,
     }
 
     created_response = client.post(
@@ -284,11 +319,17 @@ def test_manager_can_generate_and_confirm_document_project_plan(
     )
     assert created_response.status_code == 200, created_response.text
     created = created_response.json()
-    assert created["task_count"] == 1
+    assert created["task_count"] == 2
     project = db_session.query(Project).filter(Project.id == created["project_id"]).one()
     assert project.name == "Internal API"
     assert document.project_id == project.id
-    assert db_session.query(Task).filter(Task.project_id == project.id).one().assignee_id == matched_member.id
+    assigned_ids = {
+        task.assignee_id
+        for task in db_session.query(Task).filter(Task.project_id == project.id).all()
+    }
+    assert assigned_ids == {matched_member.id, second_matched_member.id}
+    assert manager.id not in assigned_ids
+    assert admin.id not in assigned_ids
 
     repeated = client.post(
         "/api/v1/assistant/project-drafts/confirm",

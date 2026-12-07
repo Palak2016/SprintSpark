@@ -26,22 +26,28 @@ from datetime import date, datetime, timedelta, timezone
 from functools import partial
 from typing import Any, Callable, Dict, List, Optional, TypedDict
 
+from sqlalchemy import func
 from langgraph.graph import END, StateGraph
 from sqlalchemy.orm import Session
 
 from app.models.audit import AuditEvent
 from app.models.focus_context import FocusContext
 from app.models.leave import LeaveRequest, LeaveStatus
-from app.models.project import Project
+from app.models.project import Project, ProjectMember, ProjectStatus
 from app.models.recovery import ProposalStatus, RecoveryProposal
-from app.models.task import Task
-from app.models.user import User
+from app.models.task import Task, TaskStatus
+from app.models.user import ManagerApprovalStatus, User, UserRole
 from app.models.work_log import DailyUpdate
 from app.services.llm_client import LLMError, resolve_config
 from app.services.recovery_ai_planner import (
     LLMCaller,
     build_facts,
     generate_ai_strategies,
+)
+from app.services.recovery_resources import (
+    company_tasks_for_simulation,
+    eligible_company_candidates,
+    matching_skills,
 )
 from app.services.recovery_scheduler import (
     apply_actions_to_tasks,
@@ -158,15 +164,125 @@ def context_collector_node(state: RecoveryWorkflowState, db: Session) -> Dict[st
             "user_id": m.user.id,
             "name": m.user.full_name,
             "email": m.user.email,
-            "role": m.role_in_project
+            "role": m.role_in_project,
+            "skills": [skill.strip() for skill in (m.user.skills or "").split(",") if skill.strip()],
         })
     if project.manager and not any(m["user_id"] == project.manager_id for m in members_data):
         members_data.append({
             "user_id": project.manager.id,
             "name": project.manager.full_name,
             "email": project.manager.email,
-            "role": "Project Manager"
+            "role": "Project Manager",
+            "skills": [skill.strip() for skill in (project.manager.skills or "").split(",") if skill.strip()],
         })
+
+    company_employees = []
+    company_workload_by_user: Dict[str, Dict[str, Any]] = {}
+    if project.company_id is not None:
+        employees = (
+            db.query(User)
+            .filter(
+                User.company_id == project.company_id,
+                User.role == UserRole.EMPLOYEE.value,
+                User.approval_status == ManagerApprovalStatus.APPROVED.value,
+            )
+            .order_by(User.id)
+            .all()
+        )
+        employee_ids = [employee.id for employee in employees]
+        active_project_counts = {}
+        if employee_ids:
+            active_project_counts = dict(
+                db.query(ProjectMember.user_id, func.count(ProjectMember.project_id))
+                .join(Project, Project.id == ProjectMember.project_id)
+                .filter(
+                    ProjectMember.user_id.in_(employee_ids),
+                    Project.company_id == project.company_id,
+                    Project.id != project.id,
+                    Project.status.notin_([
+                        ProjectStatus.COMPLETED.value,
+                        ProjectStatus.ARCHIVED.value,
+                    ]),
+                )
+                .group_by(ProjectMember.user_id)
+                .all()
+            )
+
+        company_tasks = (
+            db.query(Task)
+            .join(Project, Project.id == Task.project_id)
+            .filter(
+                Project.company_id == project.company_id,
+                Project.status.notin_([
+                    ProjectStatus.COMPLETED.value,
+                    ProjectStatus.ARCHIVED.value,
+                ]),
+                Task.status != TaskStatus.COMPLETED.value,
+                Task.assignee_id.isnot(None),
+            )
+            .all()
+        )
+        workload_accumulator: Dict[str, Dict[str, Any]] = {}
+        for task in company_tasks:
+            workload = workload_accumulator.setdefault(
+                str(task.assignee_id), {
+                    "remaining_hours": 0.0,
+                    "open_task_count": 0,
+                    "tasks": [],
+                }
+            )
+            task_data = {
+                "id": task.id,
+                "project_id": task.project_id,
+                "status": task.status,
+                "estimated_hours": task.estimated_hours,
+                "progress_pct": task.progress_pct,
+                "priority": task.priority,
+                "start_date": str(task.start_date),
+                "due_date": str(task.due_date),
+                "is_blocked": task.is_blocked,
+            }
+            workload["remaining_hours"] += remaining_hours(task_data)
+            workload["open_task_count"] += 1
+            workload["tasks"].append(task_data)
+        company_workload_by_user = {
+            user_id: {
+                "remaining_hours": round(values["remaining_hours"], 2),
+                "open_task_count": int(values["open_task_count"]),
+                "tasks": values["tasks"],
+            }
+            for user_id, values in workload_accumulator.items()
+        }
+
+        for employee in employees:
+            skills = [skill.strip() for skill in (employee.skills or "").split(",") if skill.strip()]
+            matched_skills_by_task = {}
+            for task in tasks_data:
+                if task["status"] == TaskStatus.COMPLETED.value:
+                    continue
+                searchable_text = " ".join(
+                    part for part in (
+                        project.name,
+                        project.description or "",
+                        task["title"],
+                        task["description"] or "",
+                    )
+                    if part
+                )
+                matches = matching_skills(skills, searchable_text)
+                if matches:
+                    matched_skills_by_task[str(task["id"])] = matches
+
+            workload = company_workload_by_user.get(str(employee.id), {})
+            company_employees.append({
+                "user_id": employee.id,
+                "name": employee.full_name,
+                "skills": skills,
+                "active_project_count": int(active_project_counts.get(employee.id, 0)),
+                "company_open_task_count": int(workload.get("open_task_count", 0)),
+                "company_remaining_hours": float(workload.get("remaining_hours", 0.0)),
+                "matched_skills_by_task": matched_skills_by_task,
+            })
 
     return {
         "project_name": project.name,
@@ -178,6 +294,8 @@ def context_collector_node(state: RecoveryWorkflowState, db: Session) -> Dict[st
             "target_end_date": str(project.target_end_date),
             "tasks": tasks_data,
             "members": members_data,
+            "company_employees": company_employees,
+            "company_workload_by_user": company_workload_by_user,
             "focus_contexts": focus_contexts,
             "recent_daily_updates": recent_daily_updates,
         }
@@ -202,7 +320,12 @@ def risk_analyzer_node(state: RecoveryWorkflowState, db: Session) -> Dict[str, A
 
 def leave_impact_node(state: RecoveryWorkflowState, db: Session) -> Dict[str, Any]:
     project_context = state["project_context"]
-    member_ids = [m["user_id"] for m in project_context["members"]]
+    member_ids = {
+        m["user_id"] for m in project_context["members"]
+    } | {
+        employee["user_id"]
+        for employee in project_context.get("company_employees", [])
+    }
     
     approved_leaves = db.query(LeaveRequest).filter(
         LeaveRequest.user_id.in_(member_ids),
@@ -596,7 +719,23 @@ def _recovery_needed(state: RecoveryWorkflowState) -> Optional[str]:
     """Return a reason when deterministic facts show no recovery is needed."""
     level = state["risk_analysis"].get("risk_level")
     feasible = state["findings"]["schedule"].get("feasible", True)
-    if level == "LOW" and feasible and not _actionable_rules(state["risk_analysis"]):
+    project_context = state.get("project_context") or {}
+    has_employee_evidence = bool(
+        project_context.get("focus_contexts")
+        or project_context.get("recent_daily_updates")
+    )
+    has_available_employee = bool(eligible_company_candidates(
+        project_context,
+        state.get("leave_impact", {}).get("approved_leaves", []),
+        _today(state),
+    ))
+    if (
+        level == "LOW"
+        and feasible
+        and not _actionable_rules(state["risk_analysis"])
+        and not has_employee_evidence
+        and not has_available_employee
+    ):
         return "Risk is low, nothing needs action and the simulated schedule meets the target date."
     return None
 
@@ -666,7 +805,31 @@ def recovery_planner_node(
                 "recommended_strategy_id": result["recommended_strategy_id"],
                 "recommendation_reason": result["recommendation_reason"],
             }
-            if not result["strategies"]:
+            strategies_with_actions = [
+                strategy for strategy in result["strategies"]
+                if strategy.get("actions")
+            ]
+            if not strategies_with_actions:
+                if (
+                    state["risk_analysis"].get("risk_level") == "LOW"
+                    and state["findings"]["schedule"].get("feasible", True)
+                    and not _actionable_rules(state["risk_analysis"])
+                ):
+                    message = (
+                        "Employee context, matching skills, company-wide workload, and "
+                        "available capacity were reviewed; no actionable recovery changes "
+                        "were identified."
+                    )
+                    llm_trace.update({
+                        "status": "NO_ACTION_NEEDED",
+                        "skip_reason": message,
+                    })
+                    return {
+                        "status": "NO_ACTION_NEEDED",
+                        "error": message,
+                        "llm_trace": llm_trace,
+                        "executed_nodes": _executed(state, "recovery_planner"),
+                    }
                 error = "AI recovery planning returned no usable strategies."
                 llm_trace.update({
                     "status": "FAILED",
@@ -679,6 +842,7 @@ def recovery_planner_node(
                     "llm_trace": llm_trace,
                     "executed_nodes": _executed(state, "recovery_planner"),
                 }
+            result["strategies"] = strategies_with_actions
         except LLMError as exc:
             logger.error(
                 "Recovery planner LLM failed: provider=%s model=%s category=%s latency_ms=%s",
@@ -769,15 +933,48 @@ def output_validator_node(state: RecoveryWorkflowState) -> Dict[str, Any]:
 
     evaluated = []
     rejected_actions = []
+    employees_by_id = {
+        int(employee["user_id"]): employee
+        for employee in context.get("company_employees", [])
+    }
     for strategy in state.get("candidate_strategies", []):
         result = validate_plan(strategy["actions"], validation_context, leaves, today)
         for action in result["accepted"]:
             action["source"] = strategy["source"]
+        members_after = list(members)
+        member_ids = {int(member["user_id"]) for member in members_after}
+        company_assignee_ids = set()
+        for action in result["accepted"]:
+            if (
+                action["validation"]["status"] != "VALID"
+                or action["action_type"] != "REASSIGN"
+            ):
+                continue
+            assignee_id = int(action["proposed_values"]["assignee_id"])
+            employee = employees_by_id.get(assignee_id)
+            if employee:
+                company_assignee_ids.add(assignee_id)
+            if employee and assignee_id not in member_ids:
+                members_after.append({
+                    "user_id": assignee_id,
+                    "name": employee.get("name"),
+                    "role": "Contributor",
+                })
+                member_ids.add(assignee_id)
         after_tasks = apply_actions_to_tasks(
             context["tasks"],
             [a for a in result["accepted"] if a["validation"]["status"] == "VALID"],
         )
-        after = simulate_schedule(after_tasks, leaves, today, target)
+        reserved_tasks = company_tasks_for_simulation(
+            context, company_assignee_ids
+        )
+        after = simulate_schedule(
+            [*after_tasks, *reserved_tasks],
+            leaves,
+            today,
+            target,
+            report_task_ids={int(task["id"]) for task in after_tasks},
+        )
         comparison = compare_schedules(baseline, after)
         for action in result["rejected"]:
             rejected_actions.append({
@@ -792,6 +989,7 @@ def output_validator_node(state: RecoveryWorkflowState) -> Dict[str, Any]:
             "validation": result,
             "after": after,
             "after_tasks": after_tasks,
+            "members_after": members_after,
             "comparison": comparison,
         })
 
@@ -885,7 +1083,9 @@ def output_validator_node(state: RecoveryWorkflowState) -> Dict[str, Any]:
 
     target_date = to_date(target) or today
     workload_before = member_workload(context["tasks"], members, leaves, today, target_date)
-    workload_after = member_workload(chosen["after_tasks"], members, leaves, today, target_date)
+    workload_after = member_workload(
+        chosen["after_tasks"], chosen["members_after"], leaves, today, target_date
+    )
     changed_ids = sorted({a["task_id"] for a in accepted if a["validation"]["status"] == "VALID"})
 
     all_errors = [e for item in evaluated for e in item["validation"]["errors"]]

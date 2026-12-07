@@ -34,8 +34,6 @@ def parse_github_commit_url(commit_url: str) -> tuple[str, str, str]:
     if (
         parsed.scheme != "https"
         or parsed.netloc.lower() != "github.com"
-        or parsed.query
-        or parsed.fragment
     ):
         raise ValueError("Only HTTPS github.com commit URLs are supported.")
     match = _COMMIT_PATH_RE.fullmatch(parsed.path)

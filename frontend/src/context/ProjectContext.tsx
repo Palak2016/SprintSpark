@@ -17,6 +17,7 @@ interface ProjectContextType {
   activeProjects: Project[];
   isLoading: boolean;
   setActiveProject: (project: Project | null) => void;
+  upsertProject: (project: Project) => void;
   removeProject: (projectId: number) => void;
   refreshProjects: (options?: { silent?: boolean }) => Promise<void>;
   refreshActiveProject: () => Promise<void>;
@@ -81,8 +82,28 @@ export const ProjectProvider: React.FC<{
     }
   }, [user]);
 
+  const upsertProject = useCallback((project: Project) => {
+    latestProjectsRequest.current += 1;
+    setIsLoading(false);
+    setProjects((previous) => {
+      const existingIndex = previous.findIndex(
+        (existing) => existing.id === project.id
+      );
+
+      if (existingIndex === -1) return [project, ...previous];
+
+      return previous.map((existing) =>
+        existing.id === project.id ? project : existing
+      );
+    });
+    setActiveProject((current) =>
+      current?.id === project.id ? project : current
+    );
+  }, []);
+
   const removeProject = useCallback((projectId: number) => {
     latestProjectsRequest.current += 1;
+    setIsLoading(false);
     setProjects((previous) =>
       previous.filter((project) => project.id !== projectId),
     );
@@ -156,6 +177,7 @@ export const ProjectProvider: React.FC<{
         activeProjects,
         isLoading,
         setActiveProject,
+        upsertProject,
         removeProject,
         refreshProjects,
         refreshActiveProject,

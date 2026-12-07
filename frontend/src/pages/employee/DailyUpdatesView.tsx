@@ -207,17 +207,15 @@ export const DailyUpdatesView: React.FC = () => {
   }, [user, activeProjectId]);
 
   const handleDownload = async () => {
-    if (!user || isDownloading) return;
+    if (!user || isDownloading || isManager) return;
 
     setIsDownloading(true);
     setErrorMsg(null);
 
     try {
-      // Managers get every employee's updates on the projects they can see;
-      // employees get only their own (the server enforces both).
       await api.downloadDailyUpdates({
         project_id: activeProjectId,
-        ...(isManager ? {} : { user_id: user.id }),
+        user_id: user.id,
       });
     } catch (error: unknown) {
       setErrorMsg(
@@ -306,11 +304,6 @@ export const DailyUpdatesView: React.FC = () => {
       setErrorMsg('Analyze the work update before submitting.');
       return;
     }
-    if (!githubCommitUrl.trim()) {
-      setErrorMsg('Add a GitHub commit URL before submitting.');
-      return;
-    }
-
     setIsSubmitting(true);
     setSuccessMsg(null);
     setSubmittedAgendaDrift(null);
@@ -326,7 +319,7 @@ export const DailyUpdatesView: React.FC = () => {
         is_blocked: isBlocked,
         blocker_notes: isBlocked ? blockerNotes.trim() : undefined,
         update_notes: updateNotes.trim(),
-        github_commit_url: githubCommitUrl.trim(),
+        github_commit_url: githubCommitUrl.trim() || undefined,
       });
       setSubmittedAgendaDrift(submittedUpdate.agenda_drift ?? null);
       setAgendaDriftNote(submittedUpdate.agenda_drift_note ?? null);
@@ -353,9 +346,27 @@ export const DailyUpdatesView: React.FC = () => {
         );
       }
 
+      let commitReviewMessage =
+        'No commit link was provided; your manager can review the update notes.';
+      if (githubCommitUrl.trim()) {
+        try {
+          const verification = await api.verifyDailyUpdateCommit(
+            submittedUpdate.id,
+            true,
+          );
+          commitReviewMessage = verification.verified
+            ? `GitHub confirmed the commit exists (${verification.commit?.short_sha ?? 'commit found'}).`
+            : `The commit could not be verified: ${verification.message} Your update was still submitted to your manager.`;
+        } catch (verificationError) {
+          console.error('Daily update saved, but commit verification failed:', verificationError);
+          commitReviewMessage =
+            'Your update was submitted, but GitHub verification could not be completed. Your manager can check it from project history.';
+        }
+      }
+
       // 3. Show success and reset the notes field.
       setSuccessMsg(
-        `Daily report submitted. AI updated task progress to ${submittedUpdate.progress_pct}%.`
+        `Daily report submitted. AI updated task progress to ${submittedUpdate.progress_pct}%. ${commitReviewMessage}`
       );
 
       setUpdateNotes('');
@@ -462,31 +473,27 @@ export const DailyUpdatesView: React.FC = () => {
           </div>
 
           <div className="flex shrink-0 flex-wrap gap-2 self-start sm:self-auto">
-            <button
-              type="button"
-              onClick={() => void handleDownload()}
-              disabled={isDownloading || (!isManager && updates.length === 0)}
-              title={
-                isManager
-                  ? "Download all employees' daily updates for your projects"
-                  : updates.length === 0
+            {!isManager && (
+              <button
+                type="button"
+                onClick={() => void handleDownload()}
+                disabled={isDownloading || updates.length === 0}
+                title={
+                  updates.length === 0
                     ? 'No daily updates to download yet'
                     : 'Download your daily updates as Excel'
-              }
-              className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-xs font-semibold transition hover:bg-white/5 disabled:opacity-50"
-              style={{ borderColor: C.border, color: C.lilac }}
-            >
-              {isDownloading ? (
-                <IconSpinner size={15} className="animate-spin" />
-              ) : (
-                <IconDownload size={15} />
-              )}
-              {isDownloading
-                ? 'Preparing…'
-                : isManager
-                  ? 'Download team updates'
-                  : 'Download Excel'}
-            </button>
+                }
+                className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-xs font-semibold transition hover:bg-white/5 disabled:opacity-50"
+                style={{ borderColor: C.border, color: C.lilac }}
+              >
+                {isDownloading ? (
+                  <IconSpinner size={15} className="animate-spin" />
+                ) : (
+                  <IconDownload size={15} />
+                )}
+                {isDownloading ? 'Preparing…' : 'Download Excel'}
+              </button>
+            )}
 
             <button
               type="button"
@@ -1048,12 +1055,11 @@ export const DailyUpdatesView: React.FC = () => {
                       className="mb-2 block text-xs font-semibold"
                       style={{ color: C.lilac }}
                     >
-                      GitHub commit URL <span style={{ color: C.purple }}>*</span>
+                      GitHub commit URL (optional)
                     </label>
                     <input
                       id="github-commit-url"
                       type="url"
-                      required
                       maxLength={2048}
                       placeholder="https://github.com/owner/repository/commit/abc1234"
                       value={githubCommitUrl}
@@ -1069,7 +1075,7 @@ export const DailyUpdatesView: React.FC = () => {
                       }}
                     />
                     <p className="mt-2 text-[10px]" style={{ color: C.muted }}>
-                      Link a commit that demonstrates the work described above.
+                      Enter the direct GitHub commit page; owner and repository names can be any valid GitHub names. Leave blank for work that does not require a commit, and explain that in your update notes.
                     </p>
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-3">

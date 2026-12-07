@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useProject } from '../../context/ProjectContext';
-import { api } from '../../services/api';
+import { api, ApiError } from '../../services/api';
 import type { FocusGuardianContext, RecoveryPlannerStatus, RecoveryProposal } from '../../types';
 import { ProvenanceBadge } from '../../components/risk/RecoveryInsights';
 import { RecoveryReviewModal } from '../../components/risk/RecoveryReviewModal';
@@ -155,6 +155,7 @@ export const RecoveryPlansView: React.FC = () => {
   const [isContextPanelOpen, setIsContextPanelOpen] = useState(false);
   const [isLoadingContexts, setIsLoadingContexts] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [plannerStatus, setPlannerStatus] = useState<RecoveryPlannerStatus | null>(null);
 
   useEffect(() => {
@@ -266,6 +267,7 @@ export const RecoveryPlansView: React.FC = () => {
 
     setIsGenerating(true);
     setError(null);
+    setNotice(null);
 
     try {
       // The backend should load saved Focus Guardian notes when generating
@@ -281,6 +283,11 @@ export const RecoveryPlansView: React.FC = () => {
       // Prefer the refreshed API version if it contains context details.
       setSelectedProposal(refreshedPlan ?? newPlan);
     } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 409) {
+        setNotice(err.message);
+        return;
+      }
+
       console.error('Failed to generate recovery plan:', err);
 
       setError(
@@ -449,6 +456,26 @@ export const RecoveryPlansView: React.FC = () => {
       </section>
 
       {/* Error Message */}
+      {notice && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-xl border border-sky-400/20 bg-sky-500/[0.06] p-4"
+        >
+          <IconInfo size={18} className="mt-0.5 shrink-0 text-sky-300" />
+          <p className="min-w-0 flex-1 text-xs leading-5 text-sky-100">
+            {notice}
+          </p>
+          <button
+            type="button"
+            onClick={() => setNotice(null)}
+            aria-label="Dismiss information"
+            className="text-xs text-sky-200 transition hover:text-white"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {error && (
         <div
           role="alert"

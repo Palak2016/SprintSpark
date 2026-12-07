@@ -626,6 +626,7 @@ def submit_daily_update(
             "is_blocked": data.is_blocked,
             "signals_kept": len(kept_signals),
             "signals_removed_by_employee": len(signals) - len(kept_signals),
+            "github_commit_url_provided": bool(data.github_commit_url),
         },
     )
 
@@ -646,6 +647,11 @@ def submit_daily_update(
                 and data.blocker_notes.strip()
                 else ""
             )
+            + (
+                " GitHub commit link attached for review."
+                if data.github_commit_url
+                else " No GitHub commit link was provided; review the update notes."
+            )
         )
         db.add(
             Notification(
@@ -656,7 +662,7 @@ def submit_daily_update(
                     f"{current_user.full_name} submitted a daily update "
                     f"for '{task.title}'.{update_summary}"
                 ),
-                link="/manager/daily-updates",
+                link="/manager/audit",
             )
         )
 

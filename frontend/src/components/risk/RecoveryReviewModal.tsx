@@ -151,7 +151,7 @@ export const RecoveryReviewModal: React.FC<RecoveryReviewModalProps> = ({
         <section className="recovery-review-summary rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-500/[0.12] to-[#19112B] p-4 sm:p-5">
           <div className="flex items-start gap-3">
             <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10">
-              <IconClipboardCheck className="h-5 w-5 text-violet-300" />
+              <IconClipboardCheck className="recovery-review-icon h-5 w-5 text-violet-300" />
             </div>
 
             <div className="min-w-0 flex-1">
@@ -181,7 +181,7 @@ export const RecoveryReviewModal: React.FC<RecoveryReviewModalProps> = ({
           <div className="mt-4 grid grid-cols-1 gap-3 border-t border-white/[0.08] pt-4 sm:grid-cols-2">
             <div className="flex items-center gap-2.5">
               <div className="rounded-lg bg-violet-500/10 p-2">
-                <IconGitCompareArrows className="h-4 w-4 text-violet-300" />
+                <IconGitCompareArrows className="recovery-review-icon h-4 w-4 text-violet-300" />
               </div>
               <div>
                 <p className="text-[10px] text-[#A99DBD]">
@@ -198,7 +198,7 @@ export const RecoveryReviewModal: React.FC<RecoveryReviewModalProps> = ({
 
             <div className="flex items-center gap-2.5">
               <div className="rounded-lg bg-sky-500/10 p-2">
-                <IconShieldCheck className="h-4 w-4 text-sky-300" />
+                <IconShieldCheck className="recovery-review-icon h-4 w-4 text-sky-300" />
               </div>
               <div>
                 <p className="text-[10px] text-[#A99DBD]">

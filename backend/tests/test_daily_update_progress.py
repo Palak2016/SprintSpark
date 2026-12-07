@@ -418,7 +418,19 @@ def test_gemini_503_still_allows_daily_update_and_agenda_record(
     )
 
 
-def test_daily_update_requires_a_github_commit_url(client, employee_token):
+def test_daily_update_can_be_submitted_without_a_github_commit_url(
+    client,
+    employee_token,
+    manager_token,
+    monkeypatch,
+):
+    from app.api.v1 import work_logs
+
+    monkeypatch.setattr(
+        work_logs,
+        "estimate_task_progress",
+        lambda _task, _notes: (25, "Progress estimate."),
+    )
     task = _employee_task(client, employee_token)
     payload = {
         "task_id": task["id"],
@@ -430,6 +442,20 @@ def test_daily_update_requires_a_github_commit_url(client, employee_token):
         headers=_auth(employee_token),
         json=payload,
     )
+    assert missing.status_code == 201
+    assert missing.json()["github_commit_url"] is None
+    manager_notifications = client.get(
+        "/api/v1/notifications",
+        headers=_auth(manager_token),
+    )
+    assert manager_notifications.status_code == 200
+    assert any(
+        notification["type"] == "DAILY_UPDATE_SUBMITTED"
+        and "No GitHub commit link was provided" in notification["message"]
+        and notification["link"] == "/manager/audit"
+        for notification in manager_notifications.json()
+    )
+
     invalid = client.post(
         "/api/v1/daily-updates",
         headers=_auth(employee_token),
@@ -439,7 +465,6 @@ def test_daily_update_requires_a_github_commit_url(client, employee_token):
         },
     )
 
-    assert missing.status_code == 422
     assert invalid.status_code == 422
 
 

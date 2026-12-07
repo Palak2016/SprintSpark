@@ -22,10 +22,10 @@ from sqlalchemy.orm import Session
 
 from app.models.audit import AuditEvent
 from app.models.notification import Notification
-from app.models.project import Project
+from app.models.project import Project, ProjectMember
 from app.models.recovery import ProposalDecision, ProposalStatus, RecoveryProposal
 from app.models.task import Task
-from app.models.user import User, UserRole
+from app.models.user import ManagerApprovalStatus, User, UserRole
 from app.core.tenancy import can_access_project, can_manage_project
 from app.services.recovery_validation import stale_fields, validate_plan
 
@@ -94,7 +94,37 @@ def _apply_action(task: Task, action: Dict[str, Any], proposal: RecoveryProposal
 
     if action_type == "REASSIGN":
         before["assignee_id"] = task.assignee_id
-        task.assignee_id = int(values["assignee_id"])
+        new_assignee_id = int(values["assignee_id"])
+        membership = db.query(ProjectMember).filter(
+            ProjectMember.project_id == proposal.project_id,
+            ProjectMember.user_id == new_assignee_id,
+        ).first()
+        if membership is None:
+            new_assignee = db.query(User).filter(
+                User.id == new_assignee_id,
+                User.company_id == task.project.company_id,
+                User.role == UserRole.EMPLOYEE.value,
+                User.approval_status == ManagerApprovalStatus.APPROVED.value,
+            ).first()
+            if new_assignee is None:
+                raise ValueError("The proposed employee is no longer eligible for this project.")
+            db.add(ProjectMember(
+                project_id=proposal.project_id,
+                user_id=new_assignee_id,
+                role_in_project="Contributor",
+            ))
+            db.add(Notification(
+                user_id=new_assignee_id,
+                type="PROJECT_ASSIGNED",
+                title=f"Project Assigned: {task.project.name}",
+                message=(
+                    f"You were added to the project '{task.project.name}' "
+                    "after manager approval of a recovery plan."
+                ),
+                link="/employee",
+            ))
+            after["project_member_added"] = True
+        task.assignee_id = new_assignee_id
         after["assignee_id"] = task.assignee_id
         db.add(Notification(
             user_id=task.assignee_id,

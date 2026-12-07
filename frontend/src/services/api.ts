@@ -845,7 +845,7 @@ class ApiService {
     is_blocked: boolean;
     blocker_notes?: string;
     update_notes?: string;
-    github_commit_url: string;
+    github_commit_url?: string;
     date?: string;
   }): Promise<DailyUpdate> {
     return this.request('/daily-updates', {

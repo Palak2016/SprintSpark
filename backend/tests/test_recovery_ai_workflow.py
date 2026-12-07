@@ -19,6 +19,11 @@ from app.models.user import User, UserRole
 from app.models.work_log import DailyUpdate
 from app.services import recovery_ai_planner, recovery_graph
 from app.services.llm_client import LLMConfig, LLMError, LLMResult
+from app.services.recovery_resources import (
+    company_tasks_for_simulation,
+    eligible_company_candidates,
+)
+from app.services.recovery_scheduler import deterministic_findings, simulate_schedule
 
 FAKE_CONFIG = LLMConfig("openai", "gpt-test", "sk-test", "https://api.openai.com/v1", 5)
 
@@ -112,6 +117,326 @@ def _fake_model(scenario):
 
 def _generate(client, token, project_id):
     return client.post(f"/api/v1/projects/{project_id}/recovery-proposals/generate", headers=_auth(token))
+
+
+def test_context_finds_idle_skill_matched_employee_and_excludes_busy_employee(
+    db_session, scenario
+):
+    suffix = str(id(db_session))[-6:]
+    idle = User(
+        email=f"idle.{suffix}@example.com",
+        hashed_password="x",
+        full_name="Cara Lin",
+        role=UserRole.EMPLOYEE.value,
+        company_id=1,
+        company_name="WorkPilot AI",
+        skills="payment processing",
+    )
+    busy = User(
+        email=f"busy.{suffix}@example.com",
+        hashed_password="x",
+        full_name="Dev Shah",
+        role=UserRole.EMPLOYEE.value,
+        company_id=1,
+        company_name="WorkPilot AI",
+        skills="payment processing",
+    )
+    db_session.add_all([idle, busy])
+    db_session.flush()
+    other_project = Project(
+        name=f"Other active work {suffix}",
+        description="Payment support",
+        manager_id=1,
+        company_id=1,
+        start_date=date.today(),
+        target_end_date=date.today() + timedelta(days=30),
+    )
+    db_session.add(other_project)
+    db_session.flush()
+    db_session.add_all([
+        ProjectMember(
+            project_id=other_project.id,
+            user_id=busy.id,
+            role_in_project="Engineer",
+        ),
+        Task(
+            project_id=other_project.id,
+            title="Payment support",
+            assignee_id=busy.id,
+            status=TaskStatus.IN_PROGRESS.value,
+            priority="MEDIUM",
+            estimated_hours=20,
+            progress_pct=0,
+            start_date=date.today(),
+            due_date=date.today() + timedelta(days=7),
+        ),
+    ])
+    db_session.flush()
+
+    collected = recovery_graph.context_collector_node(
+        {"project_id": scenario["project"].id, "today": date.today().isoformat()},
+        db_session,
+    )
+    context = collected["project_context"]
+    leaves = recovery_graph.leave_impact_node(
+        {"project_context": context}, db_session
+    )["leave_impact"]["approved_leaves"]
+    candidates = eligible_company_candidates(context, leaves, date.today())
+
+    assert [candidate["user_id"] for candidate in candidates] == [idle.id]
+    assert scenario["follow"].id in candidates[0]["eligible_task_ids"]
+    assert candidates[0]["company_remaining_hours"] == 0
+    assert candidates[0]["capacity_hours_until_target"] > 0
+    findings = deterministic_findings(
+        context["tasks"],
+        context["members"],
+        leaves,
+        date.today(),
+        context["target_end_date"],
+    )
+    facts = recovery_ai_planner.build_facts(
+        context,
+        leaves,
+        findings,
+        date.today(),
+        {"risk_level": "HIGH", "score": 70, "triggered_rules": []},
+    )
+    assert facts["available_employees"][0]["user_id"] == idle.id
+    assert "payment processing" in facts["available_employees"][0]["matched_skills_by_task"][
+        str(scenario["follow"].id)
+    ]
+
+
+def test_external_company_work_is_reserved_in_reassignment_schedule():
+    today = date(2026, 10, 19)
+    task = {
+        "id": 1,
+        "title": "Payment integration",
+        "assignee_id": 12,
+        "status": "TODO",
+        "priority": "HIGH",
+        "estimated_hours": 12,
+        "progress_pct": 0,
+        "start_date": "2026-10-19",
+        "due_date": "2026-10-23",
+        "is_blocked": False,
+        "prerequisites": [],
+    }
+    context = {
+        "project_id": 1,
+        "company_workload_by_user": {
+            "12": {
+                "tasks": [{
+                    "id": 99,
+                    "project_id": 2,
+                    "status": "IN_PROGRESS",
+                    "priority": "CRITICAL",
+                    "estimated_hours": 18,
+                    "progress_pct": 0,
+                    "start_date": "2026-10-19",
+                    "due_date": "2026-10-21",
+                    "is_blocked": False,
+                }],
+            },
+        },
+    }
+
+    before = simulate_schedule([task], [], today, "2026-10-23")
+    reserved = company_tasks_for_simulation(context, [12])
+    after = simulate_schedule(
+        [task, *reserved],
+        [],
+        today,
+        "2026-10-23",
+        report_task_ids={task["id"]},
+    )
+
+    assert len(after["tasks"]) == 1
+    assert after["tasks"][0]["task_id"] == task["id"]
+    assert after["projected_completion"] > before["projected_completion"]
+
+
+def test_approval_adds_external_employee_to_project_when_reassigned(
+    client, manager_token, db_session, scenario
+):
+    suffix = str(id(db_session))[-6:]
+    idle = User(
+        email=f"recovery-idle.{suffix}@example.com",
+        hashed_password="x",
+        full_name="Cara Lin",
+        role=UserRole.EMPLOYEE.value,
+        company_id=1,
+        company_name="WorkPilot AI",
+        skills="payment processing",
+    )
+    db_session.add(idle)
+    db_session.flush()
+    proposal = RecoveryProposal(
+        project_id=scenario["project"].id,
+        title="Balance payment work",
+        summary="Move a matching task to the idle employee.",
+        proposed_actions=[{
+            "action_id": "reassign-1",
+            "action_type": "REASSIGN",
+            "task_id": scenario["follow"].id,
+            "task_title": scenario["follow"].title,
+            "original_values": {
+                "assignee_id": scenario["ben"].id,
+                "assignee_name": scenario["ben"].full_name,
+            },
+            "proposed_values": {"assignee_id": idle.id},
+            "reason": "The employee has matching skills and spare capacity.",
+            "expected_impact": "Reduces company workload imbalance before the task deadline.",
+            "source": "AI",
+            "is_advisory": False,
+            "validation": {"status": "VALID", "errors": [], "warnings": []},
+        }],
+        rationale="An available employee has matching skills and company-wide capacity.",
+        assumptions=[],
+        status=ProposalStatus.PENDING_APPROVAL.value,
+        generation_trace={},
+    )
+    db_session.add(proposal)
+    db_session.commit()
+    db_session.refresh(proposal)
+
+    response = client.post(
+        f"/api/v1/recovery-proposals/{proposal.id}/decide",
+        headers=_auth(manager_token),
+        json={"decision": "APPROVED"},
+    )
+
+    assert response.status_code == 200
+    task = db_session.get(Task, scenario["follow"].id)
+    db_session.refresh(task)
+    membership = db_session.query(ProjectMember).filter_by(
+        project_id=scenario["project"].id,
+        user_id=idle.id,
+    ).first()
+    assert task.assignee_id == idle.id
+    assert membership is not None
+    applied = response.json()["applied_changes"][0]
+    assert applied["after"]["project_member_added"] is True
+
+
+def test_low_risk_only_skips_planning_when_employee_context_is_absent():
+    state = {
+        "risk_analysis": {"risk_level": "LOW", "triggered_rules": []},
+        "findings": {"schedule": {"feasible": True}},
+        "project_context": {"focus_contexts": [], "recent_daily_updates": []},
+    }
+
+    assert recovery_graph._recovery_needed(state)
+
+    state["project_context"]["focus_contexts"] = [
+        {"task_id": 1, "context": "Blocked while waiting for API access."}
+    ]
+    assert recovery_graph._recovery_needed(state) is None
+
+    state["project_context"]["focus_contexts"] = []
+    state["project_context"]["recent_daily_updates"] = [
+        {"task_id": 1, "update_notes": "Unable to test the integration."}
+    ]
+    assert recovery_graph._recovery_needed(state) is None
+
+
+def test_low_risk_still_reviews_a_matching_idle_company_employee():
+    state = {
+        "today": "2026-10-19",
+        "risk_analysis": {"risk_level": "LOW", "triggered_rules": []},
+        "findings": {"schedule": {"feasible": True}},
+        "leave_impact": {"approved_leaves": []},
+        "project_context": {
+            "target_end_date": "2026-11-13",
+            "focus_contexts": [],
+            "recent_daily_updates": [],
+            "members": [{"user_id": 10, "name": "Asha", "role": "Engineer"}],
+            "tasks": [{
+                "id": 1,
+                "title": "Payment API",
+                "assignee_id": 10,
+                "status": "TODO",
+                "estimated_hours": 12,
+                "progress_pct": 0,
+                "start_date": "2026-10-19",
+                "due_date": "2026-10-23",
+                "is_blocked": False,
+            }],
+            "company_workload_by_user": {
+                "10": {"remaining_hours": 20, "tasks": []},
+                "12": {"remaining_hours": 0, "tasks": []},
+            },
+            "company_employees": [{
+                "user_id": 12,
+                "name": "Cara",
+                "skills": ["Python"],
+                "active_project_count": 0,
+                "company_open_task_count": 0,
+                "company_remaining_hours": 0,
+                "matched_skills_by_task": {"1": ["Python"]},
+            }],
+        },
+    }
+
+    assert recovery_graph._recovery_needed(state) is None
+
+
+def test_low_risk_planner_reviews_employee_context_and_can_return_no_action(
+    monkeypatch,
+):
+    seen_prompts = []
+
+    def no_action_model(_system_prompt, user_prompt):
+        seen_prompts.append(user_prompt)
+        return LLMResult(
+            "openai",
+            "gpt-test",
+            {
+                "delay_explanation": "No actionable issue was found.",
+                "recommended_strategy_id": "",
+                "recommendation_reason": "",
+                "strategies": [],
+            },
+            10,
+        )
+
+    monkeypatch.setattr(recovery_graph, "resolve_config", lambda: FAKE_CONFIG)
+    state = {
+        "today": date.today().isoformat(),
+        "executed_nodes": [],
+        "risk_analysis": {"risk_level": "LOW", "score": 5, "triggered_rules": []},
+        "findings": {
+            "_simulation": {"tasks": []},
+            "workload": [],
+            "schedule": {"feasible": True},
+        },
+        "leave_impact": {"approved_leaves": []},
+        "project_context": {
+            "project_id": 10,
+            "project_name": "Employee support",
+            "tasks": [],
+            "members": [],
+            "focus_contexts": [{
+                "task_id": 1,
+                "reason": "Tooling issue",
+                "context": "The employee is blocked waiting for test credentials.",
+            }],
+            "recent_daily_updates": [{
+                "task_id": 1,
+                "date": date.today().isoformat(),
+                "is_blocked": True,
+                "update_notes": "Cannot validate the integration without credentials.",
+                "blocker_notes": "Waiting for test credentials.",
+            }],
+        },
+    }
+
+    result = recovery_graph.recovery_planner_node(state, llm=no_action_model)
+
+    assert result["status"] == "NO_ACTION_NEEDED"
+    assert result["llm_trace"]["invoked"] is True
+    assert "test credentials" in seen_prompts[0]
+    assert "reviewed" in result["error"]
 
 
 def test_ai_generation_is_traced_and_invalid_ai_actions_are_rejected(

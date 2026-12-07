@@ -212,7 +212,7 @@ def test_daily_update_notifies_project_manager(
         and notification["title"] == f"Daily Update: {task['title']}"
         and "Elena Rostova" in notification["message"]
         and "implementation verification" in notification["message"]
-        and notification["link"] == "/manager/daily-updates"
+        and notification["link"] == "/manager/audit"
         for notification in response.json()
     )
     manager_updates = client.get(

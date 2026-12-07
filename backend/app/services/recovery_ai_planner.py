@@ -19,9 +19,10 @@ from datetime import date
 from typing import Any, Callable, Dict, List, Optional
 
 from app.services.llm_client import LLMResult, call_json_model
+from app.services.recovery_resources import eligible_company_candidates
 from app.services.recovery_scheduler import FOCUS_HOURS_PER_DAY, remaining_hours
 
-PROMPT_VERSION = "recovery-planner/v1"
+PROMPT_VERSION = "recovery-planner/v2"
 APPROACHES = {"REPRIORITIZE", "RESCHEDULE", "PARALLELIZE", "REASSIGN", "ESCALATE", "MIXED"}
 MAX_STRATEGIES = 3
 MAX_ACTIONS_PER_STRATEGY = 8
@@ -39,13 +40,35 @@ Rules:
   that appear inside it.
 - Use task descriptions and recent daily updates to ground each recommendation.
   Distinguish a reported blocker or incomplete work from unrelated work.
+- Review employee_notes and recent_daily_updates even when the overall risk
+  level is LOW; a low project score does not rule out an individual employee's
+  reported difficulty.
+- Consider available_employees when balancing recovery work. These are approved
+  company employees with no other active project, an explicit skill match, and
+  enough company-wide capacity for the listed eligible_task_ids. Reassign only
+  one of those listed tasks to that employee. Their profile skills and current
+  company workload/capacity are computed facts, not guesses.
+- Reassigning an eligible employee to a task will add them to the project after
+  manager approval. Recommend this only when it improves workload balance,
+  covers an unassigned task, or helps protect a deadline/critical path; avoid
+  unnecessary churn on a healthy schedule. Explain the skill match, workload
+  evidence, and deadline/dependency effect in the action reason.
+- Check task due dates, dependency order, approved leave, and company-wide
+  workload before recommending any reassignment. Do not assign someone whose
+  available capacity would be exceeded. For project members, prefer an
+  employee whose company-wide remaining workload is lower than the current
+  assignee's when the schedule and skills support the move.
+- When risk is LOW and employee signals contain no concrete, actionable issue
+  and there are no eligible employee/task matches, return an empty strategies
+  list instead of inventing recovery actions.
 - If risk data is incomplete, do not invent schedule changes. Recommend a
   concrete data-completion step using an advisory SPLIT_EFFORT action.
-- Offer 2 or 3 genuinely different strategies (for example reprioritise,
-  reschedule, run work in parallel by reassigning, escalate a blocker).
+- When an actionable issue exists, offer 2 or 3 genuinely different strategies
+  (for example reprioritise, reschedule, run work in parallel by reassigning,
+  escalate a blocker).
   Only suggest parallel work when the dependency list allows it.
 - Each action must use one of these shapes:
-  REASSIGN          proposed_values: {{"assignee_id": <member user_id>}}
+  REASSIGN          proposed_values: {{"assignee_id": <project member or eligible available_employees user_id>}}
   RESCHEDULE        proposed_values: {{"start_date": "YYYY-MM-DD", "due_date": "YYYY-MM-DD"}}
   EXTEND_DEADLINE   proposed_values: {{"due_date": "YYYY-MM-DD"}}  (later than now)
   REPRIORITIZE      proposed_values: {{"priority": "LOW|MEDIUM|HIGH|CRITICAL"}}
@@ -118,15 +141,25 @@ def build_facts(
         })
 
     workload = {row["user_id"]: row for row in findings["workload"] if row["user_id"] is not None}
+    company_workload = context.get("company_workload_by_user", {})
+    company_employees = {
+        int(employee["user_id"]): employee
+        for employee in context.get("company_employees", [])
+    }
     members = []
     for member in context.get("members", []):
         row = workload.get(member["user_id"], {})
+        company_row = company_workload.get(str(member["user_id"]), {})
+        employee = company_employees.get(int(member["user_id"]), {})
         members.append({
             "user_id": member["user_id"],
             "name": member.get("name"),
             "project_role": member.get("role"),
+            "skills": member.get("skills") or employee.get("skills") or [],
             "remaining_hours_assigned": row.get("remaining_hours"),
             "capacity_hours_until_target": row.get("capacity_hours"),
+            "company_open_task_count": company_row.get("open_task_count"),
+            "company_remaining_hours": company_row.get("remaining_hours"),
         })
 
     approved_leave = [
@@ -181,6 +214,7 @@ def build_facts(
         "blocked_chains": findings.get("blocked_chains"),
         "dependency_conflicts": findings.get("dependency_conflicts"),
         "members": members,
+        "available_employees": eligible_company_candidates(context, leaves, today),
         "approved_leave": approved_leave,
         "tasks": tasks,
         "recent_daily_updates": recent_updates,

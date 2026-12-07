@@ -22,10 +22,22 @@ command below. Existing manager company names are migrated into workspaces;
 records without a known company remain unassigned until they are associated
 with a company.
 
-Daily progress updates require an HTTPS GitHub commit link in the form
-`https://github.com/{owner}/{repository}/commit/{sha}`. The link is saved with
-the update and is visible in update history and daily-update exports. Existing
-updates remain valid without a commit link.
+Daily progress updates can include an HTTPS GitHub commit link in the form
+`https://github.com/{owner}/{repository}/commit/{sha}`. A link is optional for
+work that does not involve a code commit. When provided, WorkPilot checks the
+commit through GitHub's read-only API and shows the result in the employee
+submission and manager project history. Without a token, GitHub limits
+unauthenticated API requests; configure a fine-grained GitHub token with
+read-only Contents access to the relevant repositories in `backend/.env`:
+
+```dotenv
+GITHUB_TOKEN=github_pat_your_token_here
+```
+
+Restart the backend after changing `.env`. Keep the token secret and never
+commit it. If GitHub reports a rate limit before a token is configured, wait
+for the unauthenticated quota to reset or configure the token and retry the
+verification.
 
 Configure SMTP in `backend/.env`. For Gmail, use an app password rather than
 your regular account password:
@@ -65,8 +77,11 @@ company membership and creates the project, team, and tasks together. New
 accounts must select technologies from the server-provided tech-stack catalog;
 members can update these selections in Profile & Preferences. Draft task
 assignments are made only when a member's selected technologies cover every
-listed task requirement. The draft adds matched assignees to the team and
-leaves unmatched tasks unassigned for the manager to review. Only designated
+listed task requirement. Only approved employees are eligible for task
+assignment; managers remain project members but are not assigned tasks. When
+multiple employees match a task, assignments are balanced among those employees.
+The draft adds matched assignees to the team and leaves unmatched tasks
+unassigned for the manager to review. Only designated
 Company Admins can approve pending company membership requests, and
 assistant-generated approval actions also require a separate confirmation in
 the chat. Assistant questions and retrieved document excerpts, plus team names
@@ -104,6 +119,14 @@ context_collector -> risk_analyzer -> leave_impact -> schedule_analyzer
 Nothing is applied until the project's manager approves. Approval re-checks
 the proposal against current data and refuses (HTTP 409) if anything it
 touches has changed.
+
+Recovery can also propose moving a matching open task to an approved employee
+with no other active project. Candidate selection checks explicit skill matches,
+company-wide remaining work, approved leave, capacity through the project target,
+and capacity during the task's own date window. Existing company tasks are
+included in the proposed schedule simulation. If the manager approves a
+reassignment to a non-member, the employee is added to the project as a
+contributor and notified in the same transaction as the task change.
 
 ### Configure the model
 

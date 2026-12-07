@@ -83,6 +83,7 @@ export const ProjectsView: React.FC = () => {
     activeProject,
     activeProjects,
     setActiveProject,
+    upsertProject,
     removeProject,
     refreshProjects,
   } = useProject();
@@ -282,6 +283,8 @@ export const ProjectsView: React.FC = () => {
         start_date: startDate,
         target_end_date: targetEndDate,
       });
+      upsertProject(createdProject);
+      setActiveProject(createdProject);
 
       try {
         await api.addProjectMember(
@@ -290,8 +293,11 @@ export const ProjectsView: React.FC = () => {
           'Project Member'
         );
       } catch (assignmentError) {
-        await refreshProjects().catch(console.error);
-        setActiveProject(createdProject);
+        setIsCreateModalOpen(false);
+        resetProjectForm();
+        await refreshProjects().catch((refreshError) => {
+          console.error('Failed to refresh projects after assignment failed:', refreshError);
+        });
 
         setErrorMsg(
           `Project "${createdProject.name}" was created, but the employee could not be assigned. ${
@@ -306,11 +312,18 @@ export const ProjectsView: React.FC = () => {
       setIsCreateModalOpen(false);
       resetProjectForm();
 
-      await refreshProjects();
-      setActiveProject(createdProject);
+      let refreshFailed = false;
+      try {
+        await refreshProjects();
+      } catch (refreshError) {
+        refreshFailed = true;
+        console.error('Project created, but refreshing the project list failed:', refreshError);
+      }
 
       setSuccessMsg(
-        `Project "${createdProject.name}" created and assigned successfully.`
+        refreshFailed
+          ? `Project "${createdProject.name}" created and assigned successfully, but its latest details could not be refreshed.`
+          : `Project "${createdProject.name}" created and assigned successfully.`
       );
     } catch (error) {
       setErrorMsg(
@@ -385,13 +398,14 @@ export const ProjectsView: React.FC = () => {
     setIsSavingEdit(true);
 
     try {
-      await api.updateProject(editingProject.id, {
+      const updatedProject = await api.updateProject(editingProject.id, {
         name: editName.trim(),
         description: editDescription.trim(),
         status: editStatus,
         start_date: editStartDate,
         target_end_date: editTargetEndDate,
       });
+      upsertProject(updatedProject);
     } catch (error) {
       setEditError(
         error instanceof Error
@@ -519,7 +533,10 @@ export const ProjectsView: React.FC = () => {
     setSuccessMsg(null);
 
     try {
-      await api.updateProject(project.id, { status: 'ACTIVE' });
+      const updatedProject = await api.updateProject(project.id, {
+        status: 'ACTIVE',
+      });
+      upsertProject(updatedProject);
       await refreshProjects();
 
       setSuccessMsg(

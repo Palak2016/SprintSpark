@@ -443,6 +443,10 @@ def create_project_draft(
         .order_by(User.id)
         .all()
     )
+    eligible_employees = [
+        member for member in team
+        if member.role == UserRole.EMPLOYEE.value
+    ]
     team_context = [
         {
             "id": member.id,
@@ -451,7 +455,7 @@ def create_project_draft(
             "designation": member.designation or "",
             "skills": member.skills or "",
         }
-        for member in team
+        for member in eligible_employees
     ]
     doc_context = "\n\n".join(
         f"DOCUMENT {document.filename}:\n{document.content_text[:30_000]}"
@@ -464,8 +468,9 @@ def create_project_draft(
         "role_in_project}), tasks (array of {title, description, priority, "
         "estimated_hours, start_date, due_date, skills_required, assignee_id}). "
         f"Use ISO dates and skills_required only from this technology catalog: {', '.join(TECH_STACK_OPTIONS)}. "
-        "Include only company team IDs supplied below. Assign a task only to a team "
-        "member whose selected skills cover every skill_required; otherwise use null. "
+        "Include only employee IDs supplied below. Assign tasks only to employees "
+        "whose selected skills cover every skill_required; managers must not be "
+        "assigned tasks. Otherwise use null. "
         "Keep dates inside the project range. Include 1-40 tasks and no fabricated members."
     )
     user_prompt = (
@@ -498,7 +503,7 @@ def create_project_draft(
     if plan.start_date > plan.target_end_date:
         raise HTTPException(status_code=502, detail="AI generated an invalid project date range.")
 
-    team_ids = {member.id for member in team}
+    team_ids = {member.id for member in eligible_employees}
     proposed_roles = {member.user_id: member.role_in_project for member in plan.members}
     if len(proposed_roles) != len(plan.members):
         raise HTTPException(status_code=502, detail="AI returned duplicate project members.")
@@ -517,7 +522,7 @@ def create_project_draft(
         required_skills = {skill.strip().casefold() for skill in task.skills_required if skill.strip()}
         candidates = [
             member
-            for member in team
+            for member in eligible_employees
             if required_skills
             and required_skills.issubset({
                 skill.strip().casefold()
@@ -641,6 +646,12 @@ def confirm_project_draft(
         for task in plan.tasks
     ):
         raise HTTPException(status_code=409, detail="A proposed task assignee is no longer eligible.")
+    if any(
+        task.assignee_id is not None
+        and member_by_id[task.assignee_id].role != UserRole.EMPLOYEE.value
+        for task in plan.tasks
+    ):
+        raise HTTPException(status_code=409, detail="Tasks can only be assigned to employees.")
 
     project = Project(
         name=plan.name,

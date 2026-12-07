@@ -299,8 +299,14 @@ def simulate_schedule(
     today: date,
     target_end_date: Optional[Any] = None,
     hours_per_day: float = FOCUS_HOURS_PER_DAY,
+    report_task_ids: Optional[Set[int]] = None,
 ) -> Dict[str, Any]:
-    """Project when each open task will finish given current data."""
+    """Project task finish dates; optional report IDs hide reserved work from output."""
+    reported_ids = (
+        {int(task_id) for task_id in report_task_ids}
+        if report_task_ids is not None
+        else {int(task["id"]) for task in tasks}
+    )
     leave_days = leave_days_by_user(leaves)
     task_map = {t["id"]: t for t in tasks}
     order, cyclic = _topological_order(tasks)
@@ -390,6 +396,8 @@ def simulate_schedule(
 
     rows = []
     for task in sorted(tasks, key=lambda t: position.get(t["id"], 0)):
+        if int(task["id"]) not in reported_ids:
+            continue
         due = to_date(task.get("due_date"))
         projected_finish = finish.get(task["id"])
         open_task = is_open(task)
@@ -415,7 +423,11 @@ def simulate_schedule(
             "slip_business_days": slip,
         })
 
-    open_finishes = [finish[t["id"]] for t in tasks if is_open(t) and t["id"] in finish]
+    open_finishes = [
+        finish[t["id"]]
+        for t in tasks
+        if int(t["id"]) in reported_ids and is_open(t) and t["id"] in finish
+    ]
     projected_completion = max(open_finishes) if open_finishes else None
     target = to_date(target_end_date)
     slip_vs_target = (
@@ -434,7 +446,9 @@ def simulate_schedule(
         "business_days_vs_target": slip_vs_target,
         "feasible": (slip_vs_target is None or slip_vs_target <= 0),
         "late_task_ids": [r["task_id"] for r in rows if r["late"]],
-        "cyclic_task_ids": sorted(set(cyclic)),
+        "cyclic_task_ids": sorted(
+            task_id for task_id in set(cyclic) if task_id in reported_ids
+        ),
         "tasks": rows,
     }
 
