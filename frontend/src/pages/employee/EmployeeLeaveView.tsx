@@ -10,6 +10,7 @@ import { api } from '../../services/api';
 import type { LeaveRequest } from '../../types';
 import { LeaveRequestModal } from '../../components/leave/LeaveRequestModal';
 import { formatIndianDate } from '../../utils/date';
+import { DATA_REFRESH_INTERVAL_MS } from '../../utils/timing';
 
 import { IconAlertCircle, IconCalendarCheck, IconCalendarDays, IconCheckCircle2, IconClock, IconMessageSquareText, IconPlus, IconRefresh, IconSpinner, IconXCircle } from '../../icons';
 
@@ -86,7 +87,7 @@ export const EmployeeLeaveView: React.FC = () => {
       if (document.visibilityState === 'visible') {
         void loadLeaves(true);
       }
-    }, 5000);
+    }, DATA_REFRESH_INTERVAL_MS);
 
     const handleFocus = () => {
       void loadLeaves(true);

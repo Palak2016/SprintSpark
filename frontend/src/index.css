@@ -971,8 +971,19 @@
 }
 
 :root[data-theme='light'] .dashboard-layout.dashboard-layout .dashboard-topbar-notification-control {
-  background-color: var(--ui-accent-soft) !important;
-  border-color: var(--ui-accent-border) !important;
+  background-color: var(--ui-accent) !important;
+  border-color: var(--ui-accent-strong) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ui-accent) 24%, transparent);
+}
+
+:root[data-theme='light'] .dashboard-layout.dashboard-layout .dashboard-topbar-notification-control:hover {
+  background-color: var(--ui-accent-strong) !important;
+}
+
+:root[data-theme='light'] .dashboard-layout.dashboard-layout .dashboard-topbar-notification-control:focus-visible {
+  outline: 2px solid var(--ui-accent-strong);
+  outline-offset: 2px;
 }
 
 :root[data-theme='light'] .dashboard-layout.dashboard-layout .dashboard-project-icon svg {
@@ -1633,7 +1644,16 @@
 
 :root[data-theme='light'] .dashboard-app-navigation .workpilot-logo-icon,
 :root[data-theme='light'] .dashboard-app-navigation .workpilot-logo-icon svg {
-  color: var(--ui-accent) !important;
+  color: #ffffff !important;
+}
+
+:root[data-theme='light'] .dashboard-app-navigation .workpilot-logo-icon {
+  background-color: var(--ui-accent) !important;
+  border-color: var(--ui-accent) !important;
+}
+
+:root[data-theme='light'] .dashboard-app-navigation .workpilot-logo-icon svg {
+  stroke: currentColor !important;
 }
 
 :root[data-theme='light'] .dashboard-app-navigation [class*="from-violet-"][class*="text-white"],
@@ -2170,8 +2190,60 @@
   -webkit-text-fill-color: var(--ui-text) !important;
 }
 
+:root[data-theme='light'] .dashboard-layout.dashboard-layout .dashboard-topbar-shell .dashboard-project-selector {
+  border-color: #456575 !important;
+  background-color: #456575 !important;
+  color: #ffffff !important;
+}
+
+:root[data-theme='light'] .dashboard-layout.dashboard-layout .dashboard-topbar-shell .dashboard-project-selector:hover {
+  border-color: #3d5969 !important;
+  background-color: #3d5969 !important;
+}
+
+:root[data-theme='light'] .dashboard-layout.dashboard-layout .dashboard-topbar-shell .dashboard-project-selector * {
+  color: #ffffff !important;
+}
+
+:root[data-theme='light'] .dashboard-layout.dashboard-layout .dashboard-topbar-shell .dashboard-project-selector .dashboard-project-icon {
+  border-color: rgb(255 255 255 / 24%) !important;
+  background-color: rgb(255 255 255 / 14%) !important;
+}
+
+:root[data-theme='light'] .recovery-review-summary {
+  border-color: var(--ui-border) !important;
+  background: var(--ui-surface-raised) !important;
+  color: var(--ui-text) !important;
+}
+
+:root[data-theme='light'] .recovery-review-summary :is(h3, .font-bold, .font-semibold) {
+  color: var(--ui-text) !important;
+  -webkit-text-fill-color: var(--ui-text) !important;
+}
+
+:root[data-theme='light'] .recovery-review-summary :is(p, blockquote) {
+  color: var(--ui-muted) !important;
+  -webkit-text-fill-color: var(--ui-muted) !important;
+}
+
+:root[data-theme='light'] .recovery-review-summary p.text-sm.leading-6 {
+  color: var(--ui-text) !important;
+  -webkit-text-fill-color: var(--ui-text) !important;
+}
+
+:root[data-theme='light'] .dashboard-layout .assistant-message-user {
+  border: 1px solid var(--ui-accent-border);
+  background-color: var(--ui-accent-soft) !important;
+  color: var(--ui-text) !important;
+}
+
+:root[data-theme='light'] .dashboard-layout svg[class~="text-white"] {
+  color: var(--ui-accent-strong) !important;
+  stroke: currentColor;
+}
+
 :root[data-theme='light'] .dashboard-layout.dashboard-layout .dashboard-topbar-notification-control svg.dashboard-topbar-icon {
-  color: #1f485d !important;
+  color: #ffffff !important;
   stroke: currentColor !important;
   stroke-width: 2.6 !important;
 }

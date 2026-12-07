@@ -9,6 +9,7 @@ import React, {
 import { api } from '../../services/api';
 import type { LeaveRequest } from '../../types';
 import { LeaveApprovalCard } from '../../components/leave/LeaveApprovalCard';
+import { DATA_REFRESH_INTERVAL_MS } from '../../utils/timing';
 
 import { IconAlertCircle, IconCalendarDays, IconCheckCircle2, IconClipboardCheck, IconClock, IconFilter, IconRefresh, IconSpinner, IconUsers, IconXCircle } from '../../icons';
 
@@ -75,7 +76,7 @@ export const LeaveManagementView: React.FC = () => {
       if (document.visibilityState === 'visible') {
         void loadLeaves(true);
       }
-    }, 5000);
+    }, DATA_REFRESH_INTERVAL_MS);
 
     const handleFocus = () => {
       void loadLeaves(true);

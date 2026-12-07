@@ -148,7 +148,7 @@ export const RecoveryReviewModal: React.FC<RecoveryReviewModalProps> = ({
         </div>
 
         {/* Executive Summary */}
-        <section className="rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-500/[0.12] to-[#19112B] p-4 sm:p-5">
+        <section className="recovery-review-summary rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-500/[0.12] to-[#19112B] p-4 sm:p-5">
           <div className="flex items-start gap-3">
             <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10">
               <IconClipboardCheck className="h-5 w-5 text-violet-300" />

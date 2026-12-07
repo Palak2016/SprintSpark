@@ -382,7 +382,7 @@ export const AssistantWidget: React.FC = () => {
             {messages.map((item) => (
               <article key={item.id} className={`flex gap-2 ${item.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 {item.role === 'assistant' && <span aria-hidden="true" className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-violet-400/10 text-xs text-violet-200">✦</span>}
-                <div className={`max-w-[88%] rounded-2xl px-3 py-2.5 text-xs leading-5 ${item.role === 'user' ? 'rounded-br-md bg-violet-500/25 text-white' : 'rounded-bl-md border border-white/[0.04] bg-white/[0.045] text-[#E5DDF2]'}`}>
+                <div className={`max-w-[88%] rounded-2xl px-3 py-2.5 text-xs leading-5 ${item.role === 'user' ? 'assistant-message-user rounded-br-md bg-violet-500/25 text-white' : 'rounded-bl-md border border-white/[0.04] bg-white/[0.045] text-[#E5DDF2]'}`}>
                   <p className="whitespace-pre-wrap">{item.content}</p>
                   {item.sources?.length ? (
                     <div className="mt-2 border-t border-white/10 pt-2">

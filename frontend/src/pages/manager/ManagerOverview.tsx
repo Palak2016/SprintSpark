@@ -19,6 +19,7 @@ import { RecoveryReviewModal } from '../../components/risk/RecoveryReviewModal';
 import { ProjectAnalyticsPanel } from '../../components/analytics/ProjectAnalyticsPanel';
 import { ProvenanceBadge } from '../../components/risk/RecoveryInsights';
 import { formatIndianTime } from '../../utils/date';
+import { DATA_REFRESH_INTERVAL_MS } from '../../utils/timing';
 import { IconManagerAlertOctagon, IconManagerArrowRight, IconManagerArrowUpRight, IconManagerBuilding2, IconManagerCalendarDays, IconManagerCheckSquare, IconManagerClipboardCheck, IconManagerClock, IconManagerUsersRound, IconSpinner } from '../../icons';
 
 export const ManagerOverview: React.FC = () => {
@@ -138,7 +139,7 @@ export const ManagerOverview: React.FC = () => {
     [activeProjectId]
   );
 
-  // Load when the project changes and poll every five seconds.
+  // Load when the project changes and refresh periodically while visible.
   useEffect(() => {
     if (!activeProjectId) {
       setTasks([]);
@@ -154,8 +155,10 @@ export const ManagerOverview: React.FC = () => {
     void loadOverviewData(true);
 
     const intervalId = window.setInterval(() => {
-      void loadOverviewData(false);
-    }, 15000);
+      if (document.visibilityState === 'visible') {
+        void loadOverviewData(false);
+      }
+    }, DATA_REFRESH_INTERVAL_MS);
 
     // Refresh immediately when the manager returns to this tab.
     const handleVisibilityChange = () => {

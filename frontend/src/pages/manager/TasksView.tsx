@@ -17,6 +17,7 @@ import { TaskModal } from '../../components/tasks/TaskModal';
 import { BlockerModal } from '../../components/tasks/BlockerModal';
 import { TaskTimeline } from '../../components/tasks/TaskTimeline';
 import { TaskCalendar } from '../../components/tasks/TaskCalendar';
+import { DATA_REFRESH_INTERVAL_MS } from '../../utils/timing';
 import {
   DEFAULT_FILTERS,
   activeFilterCount,
@@ -140,7 +141,7 @@ export const TasksView: React.FC = () => {
       if (document.visibilityState === 'visible') {
         void loadTasks(false);
       }
-    }, 3000);
+    }, DATA_REFRESH_INTERVAL_MS);
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {

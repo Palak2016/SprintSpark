@@ -177,7 +177,7 @@ export const Topbar: React.FC<TopbarProps> = ({
               setShowProjectMenu((previous) => !previous);
               setShowNotifications(false);
             }}
-            className={`flex max-w-full items-center gap-2 rounded-xl px-2.5 py-2 text-sm sm:px-3 ${controlClass}`}
+            className={`dashboard-project-selector flex max-w-full items-center gap-2 rounded-xl px-2.5 py-2 text-sm sm:px-3 ${controlClass}`}
           >
             <span className="dashboard-project-icon flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-violet-400/15 bg-violet-500/15">
               <IconDashboardFolderKanban className="dashboard-topbar-icon h-4 w-4 text-violet-300" />

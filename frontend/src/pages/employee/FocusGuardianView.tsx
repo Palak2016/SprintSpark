@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import type { Task } from '../../types';
 import { useVisibleInterval } from '../../hooks/useVisibleInterval';
+import { DATA_REFRESH_INTERVAL_MS } from '../../utils/timing';
 
 import { IconAlertCircle, IconCheckCircle2, IconChevronDown, IconClipboardCheck, IconEye, IconInfo, IconMessageSquare, IconRefresh, IconShieldCheck, IconSpinner } from '../../icons';
 
@@ -63,9 +64,7 @@ export const FocusGuardianView: React.FC = () => {
     void loadTasks();
   }, [loadTasks]);
 
-  useVisibleInterval(() => {
-    void loadTasks();
-  }, 3000);
+  useVisibleInterval(loadTasks, DATA_REFRESH_INTERVAL_MS);
 
   const handleSubmit = async (
     event: React.FormEvent<HTMLFormElement>,

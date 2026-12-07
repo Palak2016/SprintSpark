@@ -8,6 +8,7 @@ import { BlockerModal } from '../../components/tasks/BlockerModal';
 import { Modal } from '../../components/common/Modal';
 import { formatIndianDate } from '../../utils/date';
 import { IconAlertCircle, IconAlertOctagon, IconCalendarDays, IconCheck, IconCheckCircle2, IconCheckSquare, IconClock, IconEdit3, IconFileText, IconLink2, IconPlayCircle, IconRefresh, IconSend, IconShieldCheck, IconSpinner, IconTarget, IconTimer } from '../../icons';
+import { DATA_REFRESH_INTERVAL_MS } from '../../utils/timing';
 
 type TaskWithBlockerStatus = Task & {
   blocker_status?: 'OPEN' | 'RESOLVED' | null;
@@ -137,7 +138,7 @@ export const MyTasksView: React.FC = () => {
       if (document.visibilityState === 'visible') {
         void loadMyTasks();
       }
-    }, 3000);
+    }, DATA_REFRESH_INTERVAL_MS);
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {

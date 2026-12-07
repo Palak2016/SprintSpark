@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 
 export const useVisibleInterval = (
-  callback: () => void,
+  callback: () => Promise<void>,
   intervalMs: number,
 ) => {
   const callbackRef = useRef(callback);
+  const isRunningRef = useRef(false);
 
   useEffect(() => {
     callbackRef.current = callback;
@@ -12,9 +13,12 @@ export const useVisibleInterval = (
 
   useEffect(() => {
     const runWhenVisible = () => {
-      if (document.visibilityState === 'visible') {
-        callbackRef.current();
-      }
+      if (document.visibilityState !== 'visible' || isRunningRef.current) return;
+
+      isRunningRef.current = true;
+      void callbackRef.current().finally(() => {
+        isRunningRef.current = false;
+      });
     };
 
     const intervalId = window.setInterval(runWhenVisible, intervalMs);

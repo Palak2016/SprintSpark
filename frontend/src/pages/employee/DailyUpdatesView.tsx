@@ -8,6 +8,7 @@ import { api } from '../../services/api';
 import type { DailyUpdate, ExtractedSignal, Task } from '../../types';
 import { formatIndianDate } from '../../utils/date';
 import { useVisibleInterval } from '../../hooks/useVisibleInterval';
+import { DATA_REFRESH_INTERVAL_MS } from '../../utils/timing';
 
 const SIGNAL_LABELS: Record<ExtractedSignal['kind'], string> = {
   PLANNED: 'Planned work',
@@ -116,11 +117,9 @@ export const DailyUpdatesView: React.FC = () => {
     await Promise.all([loadUpdates(), loadTasks()]);
   }, [loadUpdates, loadTasks]);
 
-  useVisibleInterval(() => {
-    void loadTasks(false).catch((error) =>
+  useVisibleInterval(() => loadTasks(false).catch((error) =>
       console.error('Failed to refresh assigned tasks:', error),
-    );
-  }, 3000);
+    ), DATA_REFRESH_INTERVAL_MS);
 
   useEffect(() => {
     let cancelled = false;

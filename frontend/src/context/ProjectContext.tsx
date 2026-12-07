@@ -9,6 +9,7 @@ import React, {
 import type { Project } from '../types';
 import { api } from '../services/api';
 import { useAuth } from './AuthContext';
+import { DATA_REFRESH_INTERVAL_MS } from '../utils/timing';
 
 interface ProjectContextType {
   projects: Project[];
@@ -137,7 +138,7 @@ export const ProjectProvider: React.FC<{
       if (document.visibilityState === 'visible') {
         refreshProjectsInBackground();
       }
-    }, 5000);
+    }, DATA_REFRESH_INTERVAL_MS);
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
 

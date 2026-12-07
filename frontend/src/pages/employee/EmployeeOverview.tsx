@@ -7,6 +7,7 @@ import { api } from '../../services/api';
 import { Task, LeaveRequest, DailyUpdate } from '../../types';
 import { StatCard } from '../../components/dashboard/StatCard';
 import { useVisibleInterval } from '../../hooks/useVisibleInterval';
+import { DATA_REFRESH_INTERVAL_MS } from '../../utils/timing';
 import { IconAlertOctagon, IconArrowRight, IconCalendarDays, IconCheckSquare, IconClock, IconFolderKanban, IconSend } from '../../icons';
 
 export const EmployeeOverview: React.FC = () => {
@@ -36,9 +37,7 @@ export const EmployeeOverview: React.FC = () => {
     }
   }, [user]);
 
-  useVisibleInterval(() => {
-    void refreshMyTasks();
-  }, 3000);
+  useVisibleInterval(refreshMyTasks, DATA_REFRESH_INTERVAL_MS);
 
   const loadEmployeeData = async () => {
     if (!user) return;

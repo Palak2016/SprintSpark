@@ -10,6 +10,7 @@ import {
   formatIndianTime,
 } from '../../utils/date';
 import { useVisibleInterval } from '../../hooks/useVisibleInterval';
+import { DATA_REFRESH_INTERVAL_MS } from '../../utils/timing';
 
 export const WorkLogsView: React.FC = () => {
   const { user, isManager } = useAuth();
@@ -46,10 +47,6 @@ export const WorkLogsView: React.FC = () => {
       loadTasks();
     }
   }, [user, isManager]);
-
-  useVisibleInterval(() => {
-    void loadTasks();
-  }, 3000);
 
   const loadLogs = async () => {
     if (!user) return;
@@ -102,6 +99,8 @@ export const WorkLogsView: React.FC = () => {
       console.error('Failed to load tasks:', err);
     }
   };
+
+  useVisibleInterval(loadTasks, DATA_REFRESH_INTERVAL_MS);
 
   const handleCreateLog = async (e: React.FormEvent) => {
     e.preventDefault();

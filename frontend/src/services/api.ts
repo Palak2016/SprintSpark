@@ -76,6 +76,8 @@ export interface ExportParams {
 }
 
 class ApiService {
+  private readonly inFlightGetRequests = new Map<string, Promise<unknown>>();
+
   private getAuthHeader(): Record<string, string> {
     const token = localStorage.getItem('workpilot_token');
 
@@ -85,7 +87,30 @@ class ApiService {
   }
 
   // --- Common API Request Handler ---
-  private async request<T>(
+  private request<T>(
+    endpoint: string,
+    options: RequestInit = {}
+  ): Promise<T> {
+    const method = (options.method ?? 'GET').toUpperCase();
+    if (method !== 'GET' || options.signal || options.headers) {
+      return this.performRequest<T>(endpoint, options);
+    }
+
+    const key = `${getApiBase()}\n${localStorage.getItem('workpilot_token') ?? ''}\n${endpoint}`;
+    const existing = this.inFlightGetRequests.get(key);
+    if (existing) return existing as Promise<T>;
+
+    let request: Promise<T>;
+    request = this.performRequest<T>(endpoint, options).finally(() => {
+      if (this.inFlightGetRequests.get(key) === request) {
+        this.inFlightGetRequests.delete(key);
+      }
+    });
+    this.inFlightGetRequests.set(key, request);
+    return request;
+  }
+
+  private async performRequest<T>(
     endpoint: string,
     options: RequestInit = {}
   ): Promise<T> {
