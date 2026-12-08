@@ -1,9 +1,15 @@
-
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { IconActivity, IconArrowRight, IconChevronDown, IconLayoutDashboard, IconMenu, IconShieldCheck, IconX } from '../../icons';
-
+import {
+  IconActivity,
+  IconArrowRight,
+  IconChevronDown,
+  IconLayoutDashboard,
+  IconMenu,
+  IconShieldCheck,
+  IconX,
+} from '../../icons';
 import { Logo } from './Logo';
 import { useAuth } from '../../context/AuthContext';
 
@@ -46,50 +52,32 @@ export function Navbar() {
   };
 
   return (
-    <motion.header
-      initial={reduceMotion ? false : { opacity: 0, y: -18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: 0.6,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      className="sticky top-0 z-50 w-full border-b border-white/[0.07] bg-[#100B1D]/85 backdrop-blur-2xl"
-    >
-      {/* Subtle violet accent */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/50 to-transparent"
-      />
-
+    <header className="sticky top-0 z-50 w-full border-b border-[var(--ui-border)] bg-[var(--ui-canvas)]/92 backdrop-blur-md">
       <nav
-        className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8"
+        className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8"
         aria-label="Main navigation"
       >
-        {/* Brand — same Logo component as Footer */}
         <Link
           to="/"
           onClick={closeMenus}
           aria-label="WorkPilot AI home"
-          className="group flex shrink-0 items-center rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300"
+          className="flex shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-accent)]"
         >
-          <Logo size="md" onDarkBackground />
+          <Logo size="sm" />
         </Link>
 
-        {/* Desktop navigation */}
         <div className="hidden items-center gap-1 lg:flex">
-          {/* Product dropdown */}
           <div className="relative">
             <button
               type="button"
               onClick={() => setProductOpen(!productOpen)}
               aria-expanded={productOpen}
-              className="group flex items-center gap-1.5 rounded-lg px-3.5 py-2.5 text-sm font-medium text-[#B7ADC9] transition hover:bg-white/[0.045] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300"
+              className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-[var(--ui-muted)] transition-colors hover:bg-[var(--ui-surface-raised)] hover:text-[var(--ui-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-accent)]"
             >
               Product
-
               <IconChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                  productOpen ? 'rotate-180 text-violet-300' : ''
+                className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                  productOpen ? 'rotate-180 text-[var(--ui-accent)]' : ''
                 }`}
               />
             </button>
@@ -97,82 +85,68 @@ export function Navbar() {
             <AnimatePresence>
               {productOpen && (
                 <motion.div
-                  initial={
-                    reduceMotion
-                      ? false
-                      : { opacity: 0, y: 8, scale: 0.98 }
-                  }
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={
-                    reduceMotion
-                      ? undefined
-                      : { opacity: 0, y: 5, scale: 0.98 }
-                  }
-                  transition={{ duration: 0.18 }}
-                  className="absolute left-0 top-full mt-3 w-72 overflow-hidden rounded-2xl border border-violet-200/15 bg-[#19112B]/95 p-2 shadow-[0_20px_70px_rgba(0,0,0,.4)] backdrop-blur-2xl"
+                  initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, y: 4 }}
+                  transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute left-0 top-full mt-2 w-72 overflow-hidden rounded-xl border border-[var(--ui-border-strong)] bg-[var(--ui-surface)] p-2 shadow-[var(--shadow-popover)]"
                 >
-                  <p className="px-3 pb-2 pt-2 text-[10px] font-bold uppercase tracking-[.18em] text-[#827795]">
-                    Explore WorkPilot
+                  <p className="px-3 pb-1.5 pt-1 text-xs font-medium text-[var(--ui-subtle)]">
+                    Platform modules
                   </p>
 
-                  {/* Project workspace */}
                   <Link
                     to="/#features"
                     onClick={() => goToSection('/#features')}
-                    className="group flex gap-3 rounded-xl p-3 transition hover:bg-violet-300/[0.08]"
+                    className="flex gap-3 rounded-lg p-2.5 transition-colors hover:bg-[var(--ui-surface-raised)]"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-300/15 bg-violet-400/10 text-violet-300">
-                      <IconLayoutDashboard className="h-4 w-4" />
+                    <span className="flex h-5 w-4 shrink-0 items-center text-[var(--ui-muted)]">
+                      <IconLayoutDashboard className="h-4 w-4" strokeWidth={1.75} />
                     </span>
 
                     <span>
-                      <span className="block text-sm font-semibold text-white">
+                      <span className="block text-sm font-medium text-[var(--ui-text)]">
                         Project workspace
                       </span>
-
-                      <span className="mt-1 block text-xs leading-5 text-[#A99DBB]">
+                      <span className="mt-0.5 block text-xs leading-5 text-[var(--ui-muted)]">
                         Tasks, progress and team coordination
                       </span>
                     </span>
                   </Link>
 
-                  {/* AI intelligence */}
                   <Link
                     to="/#preview"
                     onClick={() => goToSection('/#preview')}
-                    className="group flex gap-3 rounded-xl p-3 transition hover:bg-violet-300/[0.08]"
+                    className="flex gap-3 rounded-lg p-2.5 transition-colors hover:bg-[var(--ui-surface-raised)]"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-300/15 bg-violet-400/10 text-violet-300">
-                      <IconActivity className="h-4 w-4" />
+                    <span className="flex h-5 w-4 shrink-0 items-center text-[var(--ui-muted)]">
+                      <IconActivity className="h-4 w-4" strokeWidth={1.75} />
                     </span>
 
                     <span>
-                      <span className="block text-sm font-semibold text-white">
-                        AI intelligence
+                      <span className="block text-sm font-medium text-[var(--ui-text)]">
+                        Risk intelligence
                       </span>
-
-                      <span className="mt-1 block text-xs leading-5 text-[#A99DBB]">
-                        Risk insights and recovery proposals
+                      <span className="mt-0.5 block text-xs leading-5 text-[var(--ui-muted)]">
+                        Risk signals and recovery proposals
                       </span>
                     </span>
                   </Link>
 
-                  {/* Responsible AI */}
                   <Link
                     to="/#security"
                     onClick={() => goToSection('/#security')}
-                    className="group flex gap-3 rounded-xl p-3 transition hover:bg-violet-300/[0.08]"
+                    className="flex gap-3 rounded-lg p-2.5 transition-colors hover:bg-[var(--ui-surface-raised)]"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-300/15 bg-violet-400/10 text-violet-300">
-                      <IconShieldCheck className="h-4 w-4" />
+                    <span className="flex h-5 w-4 shrink-0 items-center text-[var(--ui-muted)]">
+                      <IconShieldCheck className="h-4 w-4" strokeWidth={1.75} />
                     </span>
 
                     <span>
-                      <span className="block text-sm font-semibold text-white">
+                      <span className="block text-sm font-medium text-[var(--ui-text)]">
                         Responsible AI
                       </span>
-
-                      <span className="mt-1 block text-xs leading-5 text-[#A99DBB]">
+                      <span className="mt-0.5 block text-xs leading-5 text-[var(--ui-muted)]">
                         Explainability and human oversight
                       </span>
                     </span>
@@ -182,153 +156,106 @@ export function Navbar() {
             </AnimatePresence>
           </div>
 
-          {/* Main links */}
           {navLinks.map((item) => (
             <a
               key={item.label}
               href={item.href}
               onClick={() => goToSection(item.href)}
-              className="group relative rounded-lg px-3 py-2.5 text-sm font-medium text-[#B7ADC9] transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--ui-muted)] transition-colors hover:bg-[var(--ui-surface-raised)] hover:text-[var(--ui-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-accent)]"
             >
               {item.label}
-
-              <span className="absolute inset-x-3 bottom-1 h-px origin-left scale-x-0 bg-violet-300 transition-transform duration-200 group-hover:scale-x-100" />
             </a>
           ))}
         </div>
 
-        {/* Desktop actions */}
         <div className="hidden items-center gap-3 sm:flex">
           {user ? (
             <Link
               to={workspacePath}
-              className="group inline-flex items-center gap-2 rounded-xl bg-forest-700 px-4 py-2.5 text-sm font-bold text-white shadow-subtle transition hover:bg-forest-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest-400"
+              className="ui-btn-primary h-9 px-4"
             >
               Go to workspace
-              <IconArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+              <IconArrowRight className="h-4 w-4" strokeWidth={1.75} />
             </Link>
           ) : (
             <>
               <Link
                 to="/login"
-                className="rounded-lg px-3 py-2.5 text-sm font-semibold text-[#B7ADC9] transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--ui-muted)] transition-colors hover:text-[var(--ui-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-accent)]"
               >
                 Log in
               </Link>
 
               <Link
                 to="/signup"
-                className="group relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-forest-700 px-4 py-2.5 text-sm font-bold text-white shadow-subtle transition duration-300 hover:-translate-y-0.5 hover:bg-forest-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest-400"
+                className="ui-btn-primary h-9 px-4"
               >
-                <span>Get started</span>
-
-                <IconArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                Get started
+                <IconArrowRight className="h-4 w-4" strokeWidth={1.75} />
               </Link>
             </>
           )}
         </div>
 
-        {/* Mobile menu button */}
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label={
-            mobileOpen
-              ? 'Close navigation menu'
-              : 'Open navigation menu'
-          }
+          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
           title={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileOpen}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-200/15 bg-white/[0.035] text-white transition hover:border-violet-300/35 hover:bg-violet-300/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300 sm:hidden"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--ui-border-strong)] bg-[var(--ui-surface)] text-[var(--ui-text)] transition-colors hover:bg-[var(--ui-surface-raised)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-accent)] sm:hidden"
         >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={mobileOpen ? 'close' : 'open'}
-              initial={
-                reduceMotion
-                  ? false
-                  : { opacity: 0, rotate: -35, scale: 0.8 }
-              }
-              animate={{ opacity: 1, rotate: 0, scale: 1 }}
-              exit={
-                reduceMotion
-                  ? undefined
-                  : { opacity: 0, rotate: 35, scale: 0.8 }
-              }
-              transition={{ duration: 0.15 }}
-              className="flex"
-            >
-              {mobileOpen ? (
-                <IconX className="h-5 w-5" />
-              ) : (
-                <IconMenu className="h-5 w-5" />
-              )}
-            </motion.span>
-          </AnimatePresence>
+          {mobileOpen ? (
+            <IconX className="h-4 w-4" strokeWidth={1.75} />
+          ) : (
+            <IconMenu className="h-4 w-4" strokeWidth={1.75} />
+          )}
         </button>
       </nav>
 
-      {/* Mobile navigation panel */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={
-              reduceMotion ? false : { opacity: 0, height: 0 }
-            }
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={
-              reduceMotion
-                ? undefined
-                : { opacity: 0, height: 0 }
-            }
-            transition={{
-              duration: 0.25,
-              ease: 'easeInOut',
-            }}
-            className="overflow-hidden border-t border-white/[0.06] bg-[#100B1D]/95 backdrop-blur-2xl sm:hidden"
+            initial={reduceMotion ? false : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="border-t border-[var(--ui-border)] bg-[var(--ui-surface)] sm:hidden"
           >
-            <motion.div
-              initial={reduceMotion ? false : { y: -8 }}
-              animate={{ y: 0 }}
-              exit={reduceMotion ? undefined : { y: -8 }}
-              className="mx-auto max-w-7xl px-5 py-5"
-            >
-              <p className="mb-3 text-[10px] font-bold uppercase tracking-[.2em] text-[#827795]">
-                Navigate
+            <div className="mx-auto max-w-7xl px-5 py-4">
+              <p className="mb-2 px-3 text-xs font-medium text-[var(--ui-subtle)]">
+                Navigation
               </p>
 
-              {/* Mobile product link */}
               <Link
                 to="/#features"
                 onClick={() => goToSection('/#features')}
-                className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-semibold text-white transition hover:bg-violet-300/[0.07]"
+                className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--ui-text)] transition-colors hover:bg-[var(--ui-surface-raised)]"
               >
                 Product features
-                <IconArrowRight className="h-4 w-4 text-violet-300" />
+                <IconArrowRight className="h-4 w-4 text-[var(--ui-subtle)]" strokeWidth={1.75} />
               </Link>
 
-              {/* Mobile navigation links */}
               {navLinks.map((item) => (
                 <a
                   key={item.label}
                   href={item.href}
                   onClick={() => goToSection(item.href)}
-                  className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-medium text-[#B7ADC9] transition hover:bg-violet-300/[0.07] hover:text-white"
+                  className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--ui-muted)] transition-colors hover:bg-[var(--ui-surface-raised)] hover:text-[var(--ui-text)]"
                 >
                   {item.label}
-                  <IconArrowRight className="h-4 w-4 text-[#827795]" />
+                  <IconArrowRight className="h-4 w-4 text-[var(--ui-subtle)]" strokeWidth={1.75} />
                 </a>
               ))}
 
-              <div className="my-4 h-px bg-white/[0.08]" />
+              <div className="my-3 h-px bg-[var(--ui-border)]" />
 
-              {/* Mobile actions */}
-              <div className={`grid gap-3 ${user ? 'grid-cols-1' : 'grid-cols-2'}`}>
+              <div className={`grid gap-2.5 ${user ? 'grid-cols-1' : 'grid-cols-2'}`}>
                 {!user && (
                   <Link
                     to="/login"
                     onClick={closeMenus}
-                    className="inline-flex items-center justify-center rounded-xl border border-violet-200/15 bg-white/[0.035] px-4 py-3 text-sm font-semibold text-white transition hover:border-violet-300/30 hover:bg-violet-300/[0.07]"
+                    className="ui-btn-secondary h-10 px-4"
                   >
                     Log in
                   </Link>
@@ -337,24 +264,17 @@ export function Navbar() {
                 <Link
                   to={user ? workspacePath : '/signup'}
                   onClick={closeMenus}
-                  className="group inline-flex items-center justify-center gap-2 rounded-xl bg-forest-700 px-4 py-3 text-sm font-bold text-white transition hover:bg-forest-800"
+                  className="ui-btn-primary h-10 px-4"
                 >
                   {user ? 'Go to workspace' : 'Get started'}
-
-                  <IconArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  <IconArrowRight className="h-4 w-4" strokeWidth={1.75} />
                 </Link>
               </div>
-
-              {/* Trust note */}
-              <div className="mt-5 flex items-center justify-center gap-2 text-[10px] text-[#827795]">
-                <IconShieldCheck className="h-3.5 w-3.5 text-violet-300" />
-                Project intelligence with human oversight
-              </div>
-            </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </header>
   );
 }
 

@@ -1,3 +1,4 @@
+
 import React, { useMemo } from 'react';
 import { IconAlertTriangle, IconCheckCircle2, IconCircleHelp, IconClipboardCheck, IconFileText, IconGitCompareArrows, IconListChecks, IconShieldAlert, IconShieldCheck, IconXCircle } from '../../icons';
 import type { GenerationTrace, ProposedAction, RecoveryProposal, ScheduleComparison } from '../../types';

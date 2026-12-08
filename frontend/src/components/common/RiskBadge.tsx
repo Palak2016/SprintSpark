@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { IconAlertOctagon, IconAlertTriangle, IconCheckCircle2, IconHelpCircle } from '../../icons';
 
@@ -11,35 +10,35 @@ interface RiskBadgeProps {
 
 const configs = {
   LOW: {
-    bg: 'bg-emerald-400/10 border-emerald-400/20 text-emerald-300',
-    dot: 'bg-emerald-400',
+    style:
+      'border-[var(--ui-success-border)] bg-[var(--ui-success-bg)] text-[var(--ui-success)]',
     icon: IconCheckCircle2,
     label: 'On Track / Low Risk',
   },
   MEDIUM: {
-    bg: 'bg-amber-400/10 border-amber-400/20 text-amber-300',
-    dot: 'bg-amber-400',
+    style:
+      'border-[var(--ui-warning-border)] bg-[var(--ui-warning-bg)] text-[var(--ui-warning)]',
     icon: IconAlertTriangle,
     label: 'Attention / Medium Risk',
   },
   HIGH: {
-    bg: 'bg-rose-400/10 border-rose-400/20 text-rose-300',
-    dot: 'bg-rose-400',
+    style:
+      'border-[var(--ui-danger-border)] bg-[var(--ui-danger-bg)] text-[var(--ui-danger)]',
     icon: IconAlertOctagon,
     label: 'Critical / High Risk',
   },
   INSUFFICIENT_DATA: {
-    bg: 'bg-violet-400/10 border-violet-300/20 text-violet-200',
-    dot: 'bg-violet-300',
+    style:
+      'border-[var(--ui-border-strong)] bg-[var(--ui-surface-raised)] text-[var(--ui-muted)]',
     icon: IconHelpCircle,
     label: 'Insufficient Data',
   },
 } as const;
 
 const sizeClasses = {
-  sm: 'text-[10px] px-2 py-1 gap-1',
-  md: 'text-xs px-2.5 py-1.5 gap-1.5',
-  lg: 'text-sm px-3.5 py-2 gap-2 font-medium',
+  sm: 'px-2 py-1 text-[11px] gap-1.5',
+  md: 'px-2.5 py-1 text-xs gap-1.5',
+  lg: 'px-3 py-1.5 text-sm gap-2',
 } as const;
 
 export const RiskBadge: React.FC<RiskBadgeProps> = ({
@@ -55,15 +54,15 @@ export const RiskBadge: React.FC<RiskBadgeProps> = ({
     <span
       role="status"
       className={[
-        'inline-flex items-center whitespace-nowrap rounded-full border',
-        current.bg,
+        'inline-flex items-center whitespace-nowrap rounded-md border font-medium transition-colors',
+        current.style,
         sizeClasses[size],
-        'font-medium backdrop-blur-sm transition-colors duration-200',
       ].join(' ')}
     >
       {showIcon && (
         <Icon
           className={size === 'lg' ? 'h-4 w-4 shrink-0' : 'h-3.5 w-3.5 shrink-0'}
+          strokeWidth={1.75}
           aria-hidden="true"
         />
       )}
@@ -71,8 +70,8 @@ export const RiskBadge: React.FC<RiskBadgeProps> = ({
       <span>{current.label}</span>
 
       {score !== undefined && level !== 'INSUFFICIENT_DATA' && (
-        <span className="ml-0.5 tabular-nums opacity-75">
-          ({score}/100)
+        <span className="font-mono text-[0.9em] tabular-nums opacity-85">
+          {score}/100
         </span>
       )}
     </span>

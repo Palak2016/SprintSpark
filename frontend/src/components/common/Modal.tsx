@@ -1,4 +1,3 @@
-
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { IconX } from '../../icons';
@@ -18,7 +17,7 @@ export const Modal: React.FC<ModalProps> = ({
   title,
   subtitle,
   children,
-  maxWidth = 'lg'
+  maxWidth = 'lg',
 }) => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -42,43 +41,45 @@ export const Modal: React.FC<ModalProps> = ({
     lg: 'max-w-lg',
     xl: 'max-w-xl',
     '2xl': 'max-w-2xl',
-    '4xl': 'max-w-4xl'
+    '4xl': 'max-w-4xl',
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-      {/* Backdrop */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4 sm:p-6">
       <div
-        className="fixed inset-0 bg-[#080510]/80 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-black/55 backdrop-blur-[2px] transition-opacity duration-150"
         onClick={onClose}
       />
 
-      {/* Modal Dialog */}
-      <div className={`relative w-full ${widthMap[maxWidth]} bg-[#19112B] rounded-xl shadow-2xl border border-violet-300/15 overflow-hidden z-10 my-8 animate-in fade-in zoom-in-95 duration-150`}>
-        {/* Header */}
-        <div className="flex items-start justify-between p-5 border-b border-white/[0.08] bg-[#211638]">
-          <div>
-            <h3 className="text-lg font-semibold text-[#FAF8FF] leading-snug">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className={`relative z-10 my-8 w-full ${widthMap[maxWidth]} overflow-hidden rounded-2xl border border-[var(--ui-border-strong)] bg-[var(--ui-surface)] text-[var(--ui-text)] shadow-[var(--shadow-popover)]`}
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--ui-border)] bg-[var(--ui-surface-raised)] px-6 py-4">
+          <div className="min-w-0">
+            <h3 className="text-base font-semibold leading-snug text-[var(--ui-text)]">
               {title}
             </h3>
             {subtitle && (
-              <p className="text-xs text-[#B7ADC9] mt-1">
+              <p className="mt-1 text-xs leading-5 text-[var(--ui-muted)]">
                 {subtitle}
               </p>
             )}
           </div>
 
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1 rounded-lg text-[#B7ADC9] hover:text-white hover:bg-violet-500/15 transition-colors" title="Close modal"
+            title="Close modal"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--ui-subtle)] transition-colors hover:bg-[var(--ui-surface)] hover:text-[var(--ui-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-accent)]"
           >
-            <IconX className="w-5 h-5" />
+            <IconX className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-5 max-h-[calc(85vh-120px)] overflow-y-auto text-[#FAF8FF]">
+        <div className="max-h-[calc(85vh-120px)] overflow-y-auto p-6 text-[var(--ui-text)]">
           {children}
         </div>
       </div>

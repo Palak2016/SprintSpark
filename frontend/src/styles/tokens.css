@@ -1,0 +1,305 @@
+/*
+ * WorkPilot AI — Design System Tokens
+ *
+ * Palette: Neutral graphite & paper surfaces paired with restrained mineral
+ * steel-blue (#2f6b84) as the primary interactive accent.
+ * Semantic colors (success, warning, danger) are reserved strictly for status,
+ * risk signals, and variance indicators.
+ */
+
+:root {
+  /* Typography */
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Radii (4px base scale, nested radius = outer - padding) */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 320ms;
+}
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  /* Paper & Graphite Neutrals */
+  --ui-canvas: #f6f7f9;
+  --ui-sidebar: #ffffff;
+  --ui-surface: #ffffff;
+  --ui-surface-raised: #f1f3f6;
+  --ui-surface-sunken: #e9ecf0;
+  --ui-border: rgba(20, 23, 28, 0.09);
+  --ui-border-strong: rgba(20, 23, 28, 0.16);
+  --ui-border-subtle: rgba(20, 23, 28, 0.06);
+
+  /* Three Text Roles */
+  --ui-text: #14171c;
+  --ui-muted: #4e5664;
+  --ui-subtle: #687180;
+
+  /* Steel-Blue Accent (#2f6b84) */
+  --ui-accent: #2f6b84;
+  --ui-accent-strong: #2f6b84;
+  --ui-accent-hover: #26586e;
+  --ui-accent-ink: #26586e;
+  --ui-accent-fg: #ffffff;
+  --ui-accent-soft: #eaf2f6;
+  --ui-accent-border: #bfd4df;
+  --ui-focus-ring: rgba(47, 107, 132, 0.35);
+
+  /* Semantic Status */
+  --ui-success: #166534;
+  --ui-success-bg: #eff8f1;
+  --ui-success-border: #c5e2cc;
+  --ui-warning: #8a5a12;
+  --ui-warning-bg: #fbf5e8;
+  --ui-warning-border: #e6d2a8;
+  --ui-danger: #b42318;
+  --ui-danger-bg: #fdf0ef;
+  --ui-danger-border: #ebc5c2;
+
+  /* Neutral Elevation */
+  --shadow-subtle: 0 1px 2px rgba(16, 20, 26, 0.04);
+  --shadow-card: 0 1px 3px rgba(16, 20, 26, 0.05), 0 1px 2px -1px rgba(16, 20, 26, 0.03);
+  --shadow-popover: 0 8px 24px -4px rgba(16, 20, 26, 0.08), 0 2px 6px -2px rgba(16, 20, 26, 0.04);
+  --shadow-inset-highlight: none;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Graphite Neutrals */
+  --ui-canvas: #121417;
+  --ui-sidebar: #0e1013;
+  --ui-surface: #181b20;
+  --ui-surface-raised: #21252c;
+  --ui-surface-sunken: #101215;
+  --ui-border: rgba(237, 239, 242, 0.09);
+  --ui-border-strong: rgba(237, 239, 242, 0.16);
+  --ui-border-subtle: rgba(237, 239, 242, 0.05);
+
+  /* Three Text Roles */
+  --ui-text: #edeff2;
+  --ui-muted: #a3aab5;
+  --ui-subtle: #818996;
+
+  /* Steel-Blue Accent */
+  --ui-accent: #6aa9c4;
+  --ui-accent-strong: #2f6b84;
+  --ui-accent-hover: #387c99;
+  --ui-accent-ink: #7ab6cf;
+  --ui-accent-fg: #ffffff;
+  --ui-accent-soft: #1a2c35;
+  --ui-accent-border: #315566;
+  --ui-focus-ring: rgba(106, 169, 196, 0.42);
+
+  /* Semantic Status */
+  --ui-success: #4cc38a;
+  --ui-success-bg: #152820;
+  --ui-success-border: #264a3a;
+  --ui-warning: #e3b341;
+  --ui-warning-bg: #292114;
+  --ui-warning-border: #4d3d22;
+  --ui-danger: #e5484d;
+  --ui-danger-bg: #2b1719;
+  --ui-danger-border: #54292d;
+
+  /* Dark depth comes from surface steps & hairlines, not heavy shadows */
+  --shadow-subtle: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Shared semantic surface and control primitives for incremental adoption */
+@layer components {
+  .ui-surface {
+    background-color: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    color: var(--ui-text);
+  }
+
+  .ui-surface-raised {
+    background-color: var(--ui-surface-raised);
+    border: 1px solid var(--ui-border);
+    color: var(--ui-text);
+  }
+
+  .ui-card {
+    background-color: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    color: var(--ui-text);
+  }
+
+  .ui-panel {
+    background-color: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-card);
+    color: var(--ui-text);
+  }
+
+  .ui-popover {
+    background-color: var(--ui-surface);
+    border: 1px solid var(--ui-border-strong);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-popover);
+    color: var(--ui-text);
+  }
+
+  .ui-divider {
+    border-color: var(--ui-border);
+  }
+
+  .ui-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-mono-meta {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    color: var(--ui-muted);
+  }
+
+  .ui-input {
+    width: 100%;
+    border: 1px solid var(--ui-border-strong);
+    border-radius: var(--radius-control);
+    background-color: var(--ui-surface-raised);
+    color: var(--ui-text);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    transition: border-color var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+  }
+
+  .ui-input::placeholder {
+    color: var(--ui-subtle);
+  }
+
+  .ui-input:hover:not(:disabled) {
+    border-color: var(--ui-subtle);
+  }
+
+  .ui-input:focus-visible {
+    outline: none;
+    border-color: var(--ui-accent);
+    box-shadow: 0 0 0 3px var(--ui-focus-ring);
+  }
+
+  .ui-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    background-color: var(--ui-accent-strong);
+    color: var(--ui-accent-fg);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    box-shadow: var(--shadow-inset-highlight);
+    transition: background-color var(--duration-fast) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-standard);
+  }
+
+  .ui-btn-primary:hover:not(:disabled) {
+    background-color: var(--ui-accent-hover);
+  }
+
+  .ui-btn-primary:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .ui-btn-primary:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 2px;
+  }
+
+  .ui-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--ui-border-strong);
+    border-radius: var(--radius-control);
+    background-color: var(--ui-surface-raised);
+    color: var(--ui-text);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    transition: background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .ui-btn-secondary:hover:not(:disabled) {
+    background-color: var(--ui-surface-sunken);
+  }
+
+  .ui-btn-secondary:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 2px;
+  }
+
+  .ui-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-control);
+    color: var(--ui-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .ui-btn-ghost:hover:not(:disabled) {
+    background-color: var(--ui-surface-raised);
+    color: var(--ui-text);
+  }
+
+  .ui-btn-ghost:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 2px;
+  }
+
+  .ui-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--ui-danger-border);
+    border-radius: var(--radius-control);
+    background-color: var(--ui-danger-bg);
+    color: var(--ui-danger);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .ui-btn-danger:focus-visible {
+    outline: 2px solid var(--ui-danger);
+    outline-offset: 2px;
+  }
+}
