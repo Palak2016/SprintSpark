@@ -637,6 +637,14 @@ npm run dev
 
 The setup instructions may require adjustment as the actual application code and dependencies are finalized.
 
+### Install on Android
+
+The frontend is configured as a Progressive Web App (PWA). Deploy it over HTTPS
+with `VITE_API_BASE_URL` pointing to the deployed API. On an Android device, open
+the frontend URL in Chrome and select **Install app** from the browser menu.
+The installed app still needs an internet connection to use the backend; only
+the frontend files are cached for launch.
+
 ---
 
 ## 📁 Project Structure
