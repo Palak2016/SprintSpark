@@ -1,96 +1,99 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
 
 @theme {
-  /* Cool, restrained neutrals with a muted blue-teal accent. */
-  --color-forest-50: #f4f8fa;
-  --color-forest-100: #e8f0f4;
-  --color-forest-200: #d2e1e8;
-  --color-forest-300: #b3cbd6;
-  --color-forest-400: #8eafbe;
-  --color-forest-500: #688fa1;
-  --color-forest-600: #4a7488;
-  --color-forest-700: #395e71;
-  --color-forest-800: #304e5d;
-  --color-forest-900: #29414d;
-  --color-forest-950: #1c303a;
+  /* Mineral steel-blue primary accent (#2f6b84 at 700) */
+  --color-forest-50: #f2f7f9;
+  --color-forest-100: #eaf2f6;
+  --color-forest-200: #cfe1ea;
+  --color-forest-300: #a6c6d6;
+  --color-forest-400: #78a6bc;
+  --color-forest-500: #4f88a1;
+  --color-forest-600: #387c99;
+  --color-forest-700: #2f6b84;
+  --color-forest-800: #26586e;
+  --color-forest-900: #1f485a;
+  --color-forest-950: #15313d;
 
-  --color-charcoal-50: #f8fafc;
-  --color-charcoal-100: #f1f5f9;
-  --color-charcoal-200: #e2e8f0;
-  --color-charcoal-300: #cbd5e1;
-  --color-charcoal-400: #94a3b8;
-  --color-charcoal-500: #64748b;
-  --color-charcoal-600: #475569;
-  --color-charcoal-700: #334155;
-  --color-charcoal-800: #1e293b;
-  --color-charcoal-900: #0f172a;
-  --color-charcoal-950: #020617;
+  /* Neutral graphite & paper ramp */
+  --color-charcoal-50: #f7f8fa;
+  --color-charcoal-100: #f1f3f6;
+  --color-charcoal-200: #e1e5eb;
+  --color-charcoal-300: #cbd1da;
+  --color-charcoal-400: #9aa2af;
+  --color-charcoal-500: #687180;
+  --color-charcoal-600: #4e5664;
+  --color-charcoal-700: #343a45;
+  --color-charcoal-800: #1e2229;
+  --color-charcoal-900: #14171c;
+  --color-charcoal-950: #0e1013;
 
-  --color-sage-50: #f8fafc;
-  --color-sage-100: #f1f5f9;
-  --color-sage-200: #e2e8f0;
-  --color-sage-300: #cbd5e1;
-  --color-sage-400: #94a3b8;
-  --color-sage-500: #64748b;
+  --color-sage-50: #f7f8fa;
+  --color-sage-100: #f1f3f6;
+  --color-sage-200: #e1e5eb;
+  --color-sage-300: #cbd1da;
+  --color-sage-400: #9aa2af;
+  --color-sage-500: #687180;
 
-  --color-offwhite: #f5f7fa;
+  --color-offwhite: #f6f7f9;
   --color-white: #ffffff;
 
-  --color-emerald-50: #ecfdf5;
-  --color-emerald-100: #d1fae5;
-  --color-emerald-200: #a7f3d0;
-  --color-emerald-300: #6ee7b7;
-  --color-emerald-400: #34d399;
-  --color-emerald-500: #10b981;
-  --color-emerald-600: #059669;
-  --color-emerald-700: #047857;
-  --color-emerald-800: #065f46;
-  --color-emerald-900: #064e3b;
+  --color-emerald-50: #eff8f1;
+  --color-emerald-100: #d9f0df;
+  --color-emerald-200: #b5e0bf;
+  --color-emerald-300: #82ca96;
+  --color-emerald-400: #4cc38a;
+  --color-emerald-500: #27a46b;
+  --color-emerald-600: #168550;
+  --color-emerald-700: #166534;
+  --color-emerald-800: #14532d;
+  --color-emerald-900: #0f3f22;
 
-  /* Shadows */
-  --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.04), 0 1px 3px 0 rgba(0, 0, 0, 0.02);
-  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
-  --shadow-popover: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  /* Neutral elevation */
+  --shadow-subtle: 0 1px 2px 0 rgba(16, 20, 26, 0.04);
+  --shadow-card: 0 1px 3px 0 rgba(16, 20, 26, 0.05), 0 1px 2px -1px rgba(16, 20, 26, 0.03);
+  --shadow-popover: 0 8px 24px -4px rgba(16, 20, 26, 0.08), 0 2px 6px -2px rgba(16, 20, 26, 0.04);
 
-  /* Font */
-  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* Typography */
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
   --color-white: #ffffff;
-  --color-offwhite: #111827;
+  --color-offwhite: #121417;
 
-  --color-charcoal-50: #1f2937;
-  --color-charcoal-100: #273548;
-  --color-charcoal-200: #334155;
-  --color-charcoal-300: #475569;
-  --color-charcoal-400: #64748b;
-  --color-charcoal-500: #94a3b8;
-  --color-charcoal-600: #b2bfce;
-  --color-charcoal-700: #cbd5e1;
-  --color-charcoal-800: #e2e8f0;
-  --color-charcoal-900: #f1f5f9;
-  --color-charcoal-950: #f8fafc;
+  --color-charcoal-50: #181b20;
+  --color-charcoal-100: #21252c;
+  --color-charcoal-200: #2b303a;
+  --color-charcoal-300: #3b424f;
+  --color-charcoal-400: #687180;
+  --color-charcoal-500: #818996;
+  --color-charcoal-600: #a3aab5;
+  --color-charcoal-700: #cbd1da;
+  --color-charcoal-800: #e1e5eb;
+  --color-charcoal-900: #edeff2;
+  --color-charcoal-950: #f6f7f9;
 
-  --color-forest-50: #1f2937;
-  --color-forest-100: #263545;
-  --color-forest-200: #304453;
-  --color-forest-300: #3b5969;
-  --color-forest-400: #4d7181;
-  --color-forest-500: #63899a;
-  --color-forest-600: #83aabc;
-  --color-forest-700: #a7c7d4;
-  --color-forest-800: #c3dce5;
-  --color-forest-900: #dcecf1;
-  --color-forest-950: #eff7f9;
+  --color-forest-50: #152128;
+  --color-forest-100: #1a2c35;
+  --color-forest-200: #243d49;
+  --color-forest-300: #315566;
+  --color-forest-400: #46788e;
+  --color-forest-500: #5c96af;
+  --color-forest-600: #6aa9c4;
+  --color-forest-700: #2f6b84;
+  --color-forest-800: #387c99;
+  --color-forest-900: #a6c6d6;
+  --color-forest-950: #eaf2f6;
 
-  --color-sage-50: #1f2937;
-  --color-sage-100: #273548;
-  --color-sage-200: #334155;
-  --color-sage-300: #475569;
-  --color-sage-400: #64748b;
-  --color-sage-500: #94a3b8;
+  --color-sage-50: #181b20;
+  --color-sage-100: #21252c;
+  --color-sage-200: #2b303a;
+  --color-sage-300: #3b424f;
+  --color-sage-400: #687180;
+  --color-sage-500: #818996;
 }
 
 :root[data-theme='dark'] .text-white {
@@ -168,55 +171,15 @@
   background: #94a3b8;
 }
 
+/* Legacy compatibility tokens: kept in sync with tokens.css until
+ * Phases 2-4 replace hardcoded purple/slate utility classes in TSX components. */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
-  --ui-canvas: #f5f7fa;
-  --ui-sidebar: #ffffff;
-  --ui-surface: #ffffff;
-  --ui-surface-raised: #f1f5f9;
-  --ui-border: #dce4ec;
-  --ui-text: #1e293b;
-  --ui-muted: #526174;
-  --ui-subtle: #718096;
-  --ui-accent: #35677f;
-  --ui-accent-strong: #35677f;
-  --ui-accent-soft: #e9f1f5;
-  --ui-accent-border: #bfd2dc;
-  --ui-success: #166534;
-  --ui-success-bg: #eff8f1;
-  --ui-success-border: #c9e2ce;
-  --ui-warning: #8a5a12;
-  --ui-warning-bg: #fbf5e8;
-  --ui-warning-border: #e8d5ad;
-  --ui-danger: #b42318;
-  --ui-danger-bg: #fdf0ef;
-  --ui-danger-border: #ecc8c5;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --ui-canvas: #111827;
-  --ui-sidebar: #17212f;
-  --ui-surface: #1b2735;
-  --ui-surface-raised: #243244;
-  --ui-border: #344457;
-  --ui-text: #f1f5f9;
-  --ui-muted: #c1ccda;
-  --ui-subtle: #94a3b8;
-  --ui-accent: #89b5c3;
-  --ui-accent-strong: #315c6d;
-  --ui-accent-soft: #263b47;
-  --ui-accent-border: #405d6b;
-  --ui-success: #9ed0a8;
-  --ui-success-bg: #203328;
-  --ui-success-border: #355a41;
-  --ui-warning: #e3c37e;
-  --ui-warning-bg: #382f20;
-  --ui-warning-border: #645338;
-  --ui-danger: #f0a29b;
-  --ui-danger-bg: #3a2528;
-  --ui-danger-border: #674044;
 }
 
 :root[data-theme] body {
@@ -236,6 +199,12 @@
 /* Recolor existing page classes without changing component markup. */
 :root[data-theme] [class*="bg-[#100B1D]"] {
   background-color: var(--ui-canvas) !important;
+}
+
+:root[data-theme] .dashboard-layout.dashboard-layout .assistant-bot-trigger,
+:root[data-theme] .dashboard-layout.dashboard-layout .assistant-bot-trigger svg,
+:root[data-theme] .dashboard-layout.dashboard-layout .dashboard-account-avatar-icon {
+  color: #ffffff !important;
 }
 
 :root[data-theme] [class*="bg-[#19112B]"],
@@ -541,160 +510,6 @@
   background: var(--ui-muted);
 }
 
-.landing-page {
-  background-color: var(--ui-canvas);
-  color: var(--ui-text);
-  --landing-primary: var(--ui-accent-strong);
-  --landing-primary-hover: color-mix(in srgb, var(--ui-accent-strong) 86%, var(--ui-text));
-}
-
-.landing-page [class*="bg-[#100B1D]"] {
-  background-color: var(--ui-canvas) !important;
-}
-
-.landing-page [class*="bg-[#140E23]"] {
-  background-color: var(--ui-surface-raised) !important;
-}
-
-.landing-page [class*="bg-[#19112B]"],
-.landing-page [class*="bg-[#1A132B]"],
-.landing-page [class*="bg-[#130E21]"],
-.landing-page [class*="bg-[#160F25]"],
-.landing-page [class*="bg-[#181126]"],
-.landing-page [class*="bg-[#211638]"],
-.landing-page [class*="bg-[#1B132B]"] {
-  background-color: var(--ui-surface) !important;
-}
-
-.landing-page [class*="bg-gradient-"] {
-  background-image: none !important;
-}
-
-.landing-page [class*="to-[#"] {
-  --tw-gradient-to: var(--ui-canvas) !important;
-}
-
-.landing-page [class*="bg-[radial-gradient"] {
-  background-image: radial-gradient(circle at 1px 1px, rgb(100 116 139 / 7%) 1px, transparent 0) !important;
-}
-
-.landing-page [class*="bg-violet-"],
-.landing-page [class*="bg-indigo-"],
-.landing-page [class*="bg-fuchsia-"] {
-  background-color: color-mix(in srgb, var(--ui-accent) 10%, transparent) !important;
-}
-
-.landing-page [class*="from-violet-"],
-.landing-page [class*="from-indigo-"],
-.landing-page [class*="to-violet-"],
-.landing-page [class*="to-indigo-"],
-.landing-page [class*="via-violet-"],
-.landing-page [class*="via-indigo-"] {
-  --tw-gradient-from: var(--landing-primary) !important;
-  --tw-gradient-to: var(--ui-accent-soft) !important;
-  --tw-gradient-stops: var(--landing-primary), var(--ui-accent-soft) !important;
-}
-
-.landing-page [class*="bg-white/"] {
-  background-color: var(--ui-surface-raised) !important;
-}
-
-.landing-page [class*="bg-black/10"] {
-  background-color: var(--ui-surface-raised) !important;
-}
-
-.landing-page [class*="bg-clip-text"] {
-  background-image: none !important;
-  color: var(--ui-accent) !important;
-  -webkit-text-fill-color: var(--ui-accent);
-}
-
-.landing-page [class*="text-white"],
-.landing-page [class*="text-[#FAF8FF]"],
-.landing-page [class*="text-[#F3EDFF]"],
-.landing-page [class*="text-[#D8CDEF]"],
-.landing-page [class*="text-[#D5CBE5]"],
-.landing-page [class*="text-[#D8D0E7]"] {
-  color: var(--ui-text) !important;
-}
-
-.landing-page [class*="text-[#B7ADC9]"],
-.landing-page [class*="text-[#A99DBD]"],
-.landing-page [class*="text-[#A99DBB]"],
-.landing-page [class*="text-[#807493]"],
-.landing-page [class*="text-[#827694]"],
-.landing-page [class*="text-[#827795]"],
-.landing-page [class*="text-[#9287A8]"],
-.landing-page [class*="text-[#8F83A7]"],
-.landing-page [class*="text-[#9487AA]"],
-.landing-page [class*="text-[#76698D]"],
-.landing-page [class*="text-[#716581]"] {
-  color: var(--ui-muted) !important;
-}
-
-.landing-page [class*="text-violet-"],
-.landing-page [class*="text-indigo-"] {
-  color: var(--ui-accent) !important;
-}
-
-.landing-page [class*="border-white/"],
-.landing-page [class*="border-violet-"],
-.landing-page [class*="border-indigo-"] {
-  border-color: var(--ui-border) !important;
-}
-
-.landing-page [class*="hover:border-violet-"]:hover,
-.landing-page [class*="hover:border-indigo-"]:hover {
-  border-color: var(--ui-accent) !important;
-}
-
-.landing-page [class*="hover:bg-violet-"]:hover,
-.landing-page [class*="hover:bg-indigo-"]:hover {
-  background-color: var(--ui-accent-soft) !important;
-}
-
-.landing-page a[class*="from-violet-"] {
-  background-image: none !important;
-  background-color: var(--landing-primary) !important;
-  color: #ffffff !important;
-  box-shadow: var(--shadow-subtle) !important;
-}
-
-.landing-page a[class*="from-violet-"] [class*="text-[#"] {
-  color: #ffffff !important;
-}
-
-.landing-page a[class*="from-violet-"]:hover {
-  background-color: var(--landing-primary-hover) !important;
-}
-
-.landing-page a[class*="from-violet-"] [class*="text-white"] {
-  color: #ffffff !important;
-}
-
-.landing-page [class*="shadow-[0_30px_100px_rgba(107,56,220"] {
-  box-shadow: var(--shadow-card) !important;
-}
-
-.landing-page [class*="text-"]:not([class*="text-amber-"]):not([class*="text-rose-"]) {
-  color: var(--ui-text) !important;
-}
-
-.landing-page .workpilot-logo-icon,
-.landing-page .workpilot-logo-icon svg {
-  color: #ffffff !important;
-}
-
-.landing-page a[class*="from-violet-"],
-.landing-page a[class*="from-violet-"] [class*="text-"],
-.landing-page a[class*="from-violet-"] svg {
-  color: #ffffff !important;
-}
-
-.landing-page [class*="bg-clip-text"] {
-  -webkit-text-fill-color: var(--ui-text) !important;
-}
-
 :root[data-theme] aside:has(> nav[aria-label="Dashboard navigation"]) [class*="bg-white/"] {
   background-color: var(--ui-surface-raised) !important;
 }
@@ -703,45 +518,6 @@
   background-image: none !important;
   background-color: var(--ui-accent-soft) !important;
   box-shadow: inset 2px 0 0 var(--ui-accent);
-}
-
-.landing-page header.sticky a[href="/signup"] {
-  background-image: none !important;
-  background-color: var(--landing-primary) !important;
-  border-color: var(--landing-primary) !important;
-  color: var(--ui-canvas) !important;
-}
-
-.landing-page header.sticky a[href="/signup"]:hover {
-  background-color: var(--landing-primary-hover) !important;
-}
-
-:root[data-theme] .landing-page header.sticky a[href="/signup"] {
-  color: var(--ui-canvas) !important;
-}
-
-:root[data-theme] .landing-page a[class*="from-violet-"] {
-  color: var(--ui-canvas) !important;
-}
-
-:root[data-theme] .landing-page a[class*="from-violet-"] [class*="text-"],
-:root[data-theme] .landing-page a[class*="from-violet-"] svg,
-:root[data-theme] .landing-page header.sticky a[href="/signup"] svg {
-  color: var(--ui-canvas) !important;
-}
-
-.landing-page header.sticky button[aria-label="Open navigation menu"],
-.landing-page header.sticky button[aria-label="Close navigation menu"] {
-  color: var(--ui-text) !important;
-}
-
-.landing-page header.sticky button[aria-label="Open navigation menu"] svg,
-.landing-page header.sticky button[aria-label="Close navigation menu"] svg {
-  color: var(--ui-text) !important;
-}
-
-:root[data-theme='light'] .landing-page [class*="text-rose-"] {
-  color: #000000 !important;
 }
 
 :root[data-theme='light'] .dashboard-layout aside:has(> nav[aria-label="Dashboard navigation"]),
@@ -853,21 +629,6 @@
 :root[data-theme='light'] .dashboard-layout :is(button, a[role="button"])[style*="background: var(--ui-accent)"] *,
 :root[data-theme='light'] .dashboard-layout :is(button, a[role="button"])[style*="background-color: var(--ui-accent)"] * {
   color: #ffffff !important;
-}
-
-:root[data-theme='light'] .landing-page a[href="/signup"],
-:root[data-theme='light'] .landing-page a[href="/manager"],
-:root[data-theme='light'] .landing-page a[href="/employee"] {
-  color: var(--ui-canvas) !important;
-}
-
-:root[data-theme='light'] .landing-page a[href="/signup"] [class*="text-"],
-:root[data-theme='light'] .landing-page a[href="/signup"] svg,
-:root[data-theme='light'] .landing-page a[href="/manager"] [class*="text-"],
-:root[data-theme='light'] .landing-page a[href="/manager"] svg,
-:root[data-theme='light'] .landing-page a[href="/employee"] [class*="text-"],
-:root[data-theme='light'] .landing-page a[href="/employee"] svg {
-  color: var(--ui-canvas) !important;
 }
 
 :root[data-theme='light'] .dashboard-layout :is(button, a[role="button"]) {
@@ -1088,317 +849,6 @@
 :root[data-theme='light'] .dashboard-layout.dashboard-layout main .task-calendar button[data-task-status]:hover,
 :root[data-theme='light'] .dashboard-layout.dashboard-layout main .task-calendar button[data-task-status]:hover * {
   filter: brightness(0.96);
-}
-
-:root[data-theme='light'] .auth-form :is(label, legend) {
-  color: var(--ui-text) !important;
-}
-
-:root[data-theme='light'] .auth-form input::placeholder {
-  color: var(--ui-subtle) !important;
-  opacity: 1;
-}
-
-:root[data-theme='light'] .auth-form .auth-role-options label {
-  color: var(--ui-muted) !important;
-}
-
-:root[data-theme='light'] .auth-form .auth-role-options label[data-selected='true'] {
-  background-color: var(--ui-accent-soft) !important;
-  color: var(--ui-accent) !important;
-}
-
-:root[data-theme='light'] .auth-form .auth-role-description {
-  color: var(--ui-muted) !important;
-}
-
-.signup-page {
-  --signup-canvas: var(--ui-canvas);
-  --signup-card: var(--ui-surface);
-  --signup-input: var(--ui-surface-raised);
-  --signup-text: var(--ui-text);
-  --signup-muted: var(--ui-muted);
-  --signup-subtle: var(--ui-subtle);
-  --signup-border: var(--ui-border);
-  --signup-soft: var(--ui-accent-soft);
-  --signup-action: var(--ui-accent);
-  --signup-action-hover: color-mix(in srgb, var(--ui-accent) 86%, var(--ui-text));
-  --signup-action-text: var(--ui-canvas);
-  --signup-focus: var(--ui-accent);
-  background-color: var(--signup-canvas) !important;
-  color: var(--signup-text);
-}
-
-:root[data-theme='light'] .signup-page {
-  --signup-canvas: var(--ui-canvas);
-  --signup-card: var(--ui-surface);
-  --signup-input: var(--ui-surface-raised);
-  --signup-text: var(--ui-text);
-  --signup-muted: var(--ui-muted);
-  --signup-subtle: var(--ui-subtle);
-  --signup-border: var(--ui-border);
-  --signup-soft: var(--ui-accent-soft);
-  --signup-action: var(--ui-accent);
-  --signup-action-hover: color-mix(in srgb, var(--ui-accent) 86%, var(--ui-text));
-  --signup-action-text: var(--ui-canvas);
-  --signup-focus: var(--ui-accent);
-}
-
-.signup-page .signup-card {
-  background-color: var(--signup-card) !important;
-  border-color: var(--signup-border) !important;
-}
-
-.signup-page .signup-input {
-  background-color: var(--signup-input) !important;
-  border-color: var(--signup-border) !important;
-  color: var(--signup-text) !important;
-}
-
-.signup-page .signup-input::placeholder {
-  color: var(--signup-subtle) !important;
-}
-
-.signup-page .signup-label {
-  color: var(--signup-muted) !important;
-}
-
-.signup-page .signup-primary-action {
-  background-color: var(--signup-action) !important;
-  background-image: none !important;
-  color: var(--signup-action-text) !important;
-  box-shadow: 0 2px 5px rgb(0 0 0 / 16%) !important;
-}
-
-.signup-page .signup-primary-action:hover:not(:disabled) {
-  background-color: var(--signup-action-hover) !important;
-  transform: translateY(-1px);
-}
-
-.signup-page .signup-primary-action:focus-visible,
-.signup-page .signup-role-option:focus-visible,
-.signup-page .signup-secondary-action:focus-visible {
-  outline-color: var(--signup-focus) !important;
-}
-
-.signup-page .signup-role-option[aria-pressed='true'] {
-  border-color: var(--signup-focus) !important;
-  background-color: var(--signup-soft) !important;
-  box-shadow: inset 0 0 0 1px var(--signup-focus) !important;
-}
-
-.signup-page .signup-role-option[aria-pressed='false'] {
-  background-color: var(--signup-input) !important;
-  border-color: var(--signup-border) !important;
-}
-
-.signup-page .signup-role-option[aria-pressed='false']:hover {
-  background-color: var(--signup-soft) !important;
-  border-color: var(--signup-subtle) !important;
-}
-
-.signup-page .signup-secondary-action {
-  color: var(--signup-muted) !important;
-}
-
-.signup-page .signup-secondary-action:hover:not(:disabled) {
-  color: var(--signup-text) !important;
-}
-
-.signup-page .signup-grid {
-  background-image:
-    linear-gradient(rgb(255 255 255 / 35%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 35%) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-.signup-page [class*="bg-[#0B0C0E]"],
-.signup-page [class*="bg-[#0C0D0F]"] {
-  background-color: var(--signup-input) !important;
-}
-
-.signup-page [class*="bg-[#141619]"] {
-  background-color: var(--signup-card) !important;
-}
-
-.signup-page [class*="border-white/"] {
-  border-color: var(--signup-border) !important;
-}
-
-.signup-page [class*="text-[#92979D]"],
-.signup-page [class*="text-[#AEB4BA]"],
-.signup-page [class*="text-[#BFC3C7]"] {
-  color: var(--signup-muted) !important;
-}
-
-.signup-page [class*="text-[#666B72]"],
-.signup-page [class*="text-[#73777D]"] {
-  color: var(--signup-subtle) !important;
-}
-
-:root[data-theme='light'] .signup-page [class~="text-white"] {
-  color: var(--signup-text) !important;
-}
-
-:root[data-theme='light'] .signup-page [class*="text-[#E5E7E9]"],
-:root[data-theme='light'] .signup-page [class*="text-[#D1D3D6]"],
-:root[data-theme='light'] .signup-page [class*="text-[#C4C7CB]"] {
-  color: var(--signup-muted) !important;
-}
-
-:root[data-theme='light'] .signup-page [class*="bg-white/"] {
-  background-color: var(--signup-soft) !important;
-}
-
-:root[data-theme='light'] .signup-page [aria-pressed='true'] {
-  background-color: var(--signup-soft) !important;
-  border-color: var(--ui-accent-border) !important;
-}
-
-:root[data-theme='light'] .signup-page .signup-grid {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--ui-accent) 10%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--ui-accent) 10%, transparent) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-.signin-page {
-  --signin-canvas: var(--ui-canvas);
-  --signin-card: var(--ui-surface);
-  --signin-input: var(--ui-surface-raised);
-  --signin-text: var(--ui-text);
-  --signin-muted: var(--ui-muted);
-  --signin-subtle: var(--ui-subtle);
-  --signin-border: var(--ui-border);
-  --signin-soft: var(--ui-accent-soft);
-  --signin-action: var(--ui-accent);
-  --signin-action-hover: color-mix(in srgb, var(--ui-accent) 86%, var(--ui-text));
-  --signin-action-text: var(--ui-canvas);
-  --signin-focus: var(--ui-accent);
-  background-color: var(--signin-canvas) !important;
-  color: var(--signin-text);
-}
-
-:root[data-theme='light'] .signin-page {
-  --signin-canvas: var(--ui-canvas);
-  --signin-card: var(--ui-surface);
-  --signin-input: var(--ui-surface-raised);
-  --signin-text: var(--ui-text);
-  --signin-muted: var(--ui-muted);
-  --signin-subtle: var(--ui-subtle);
-  --signin-border: var(--ui-border);
-  --signin-soft: var(--ui-accent-soft);
-  --signin-action: var(--ui-accent);
-  --signin-action-hover: color-mix(in srgb, var(--ui-accent) 86%, var(--ui-text));
-  --signin-action-text: var(--ui-canvas);
-  --signin-focus: var(--ui-accent);
-}
-
-.signin-page .signin-card {
-  background-color: var(--signin-card) !important;
-  border-color: var(--signin-border) !important;
-}
-
-.signin-page .signin-input {
-  background-color: var(--signin-input) !important;
-  border-color: var(--signin-border) !important;
-  color: var(--signin-text) !important;
-}
-
-.signin-page .signin-input::placeholder {
-  color: var(--signin-subtle) !important;
-}
-
-.signin-page .signin-label {
-  color: var(--signin-muted) !important;
-}
-
-.signin-page .signin-primary-action {
-  background-color: var(--signin-action) !important;
-  background-image: none !important;
-  color: var(--signin-action-text) !important;
-  box-shadow: 0 2px 5px rgb(0 0 0 / 16%) !important;
-}
-
-.signin-page .signin-primary-action:hover:not(:disabled) {
-  background-color: var(--signin-action-hover) !important;
-  transform: translateY(-1px);
-}
-
-.signin-page .signin-primary-action:focus-visible,
-.signin-page .signin-secondary-action:focus-visible {
-  outline-color: var(--signin-focus) !important;
-}
-
-.signin-page .signin-secondary-action {
-  color: var(--signin-muted) !important;
-}
-
-.signin-page .signin-secondary-action:hover:not(:disabled) {
-  color: var(--signin-text) !important;
-}
-
-.signin-page .signin-card-accent {
-  background: linear-gradient(90deg, var(--ui-accent-border), var(--ui-accent), var(--ui-accent-border));
-}
-
-.signin-page .signin-icon-tile {
-  background-color: var(--signin-soft) !important;
-  border-color: var(--signin-border) !important;
-  color: var(--signin-muted) !important;
-}
-
-.signin-page .signin-grid {
-  background-image:
-    linear-gradient(rgb(255 255 255 / 35%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 35%) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-.signin-page [class*="bg-[#0B0C0E]"],
-.signin-page [class*="bg-[#0C0D0F]"] {
-  background-color: var(--signin-input) !important;
-}
-
-.signin-page [class*="border-white/"] {
-  border-color: var(--signin-border) !important;
-}
-
-.signin-page [class*="text-[#92979D]"],
-.signin-page [class*="text-[#AEB4BA]"],
-.signin-page [class*="text-[#BFC3C7]"],
-.signin-page [class*="text-[#C4C7CB]"],
-.signin-page [class*="text-[#D1D3D6]"] {
-  color: var(--signin-muted) !important;
-}
-
-.signin-page [class*="text-[#666B72]"],
-.signin-page [class*="text-[#73777D]"] {
-  color: var(--signin-subtle) !important;
-}
-
-:root[data-theme='light'] .signin-page [class~="text-white"] {
-  color: var(--signin-text) !important;
-}
-
-:is(.signin-page, .signup-page) .workpilot-logo-icon,
-:is(.signin-page, .signup-page) .workpilot-logo-icon svg {
-  color: #ffffff !important;
-}
-
-:root[data-theme='light'] .signin-page .signin-primary-action,
-:root[data-theme='light'] .signin-page .signin-primary-action [class~="text-white"] {
-  color: var(--signin-action-text) !important;
-}
-
-:root[data-theme='light'] .signin-page [class*="bg-white/"] {
-  background-color: var(--signin-soft) !important;
-}
-
-:root[data-theme='light'] .signin-page .signin-grid {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--ui-accent) 10%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--ui-accent) 10%, transparent) 1px, transparent 1px);
 }
 
 :root[data-theme='light'] .dashboard-layout.dashboard-layout .notification-mark-read,
@@ -1824,36 +1274,6 @@
   }
 }
 
-.auth-showcase {
-  background: linear-gradient(150deg, var(--ui-surface), var(--ui-surface-raised) 72%, var(--ui-accent-soft));
-  border-color: var(--ui-border) !important;
-  box-shadow: 0 28px 90px color-mix(in srgb, var(--ui-accent) 14%, transparent) !important;
-  color: var(--ui-text);
-}
-
-.auth-showcase-preview {
-  background: color-mix(in srgb, var(--ui-surface) 82%, transparent);
-  border-color: var(--ui-border) !important;
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--ui-accent) 5%, transparent);
-}
-
-.auth-showcase .workpilot-logo-name,
-.auth-showcase .workpilot-logo-ai {
-  color: var(--ui-text) !important;
-}
-
-.auth-showcase [class*="border-white/"] {
-  border-color: var(--ui-border) !important;
-}
-
-.auth-showcase [class*="bg-white/"] {
-  background-color: color-mix(in srgb, var(--ui-surface) 88%, transparent) !important;
-}
-
-.auth-showcase .h-2.overflow-hidden {
-  background-color: var(--ui-accent-border) !important;
-}
-
 :root[data-theme='light'] .dashboard-layout.dashboard-layout .dashboard-app-navigation [role="menu"] button.dashboard-account-logout,
 :root[data-theme='light'] .dashboard-layout.dashboard-layout .dashboard-app-navigation [role="menu"] button.dashboard-account-logout * {
   color: var(--ui-danger) !important;
@@ -2049,26 +1469,6 @@
   color: var(--ui-accent) !important;
 }
 
-.signup-page .signup-eyebrow {
-  color: var(--ui-accent) !important;
-}
-
-:root[data-theme='light'] .signup-page .signup-eyebrow {
-  color: var(--ui-accent) !important;
-}
-
-.signup-page .signup-warning-note {
-  background-color: rgb(245 158 11 / 14%) !important;
-  border-color: rgb(252 211 77 / 35%) !important;
-  color: #fde68a !important;
-}
-
-:root[data-theme='light'] .signup-page .signup-warning-note {
-  background-color: #fef3c7 !important;
-  border-color: #d97706 !important;
-  color: #78350f !important;
-}
-
 .tech-picker-trigger {
   background-color: var(--signup-input, var(--ui-surface-raised));
   border-color: var(--signup-border, var(--ui-border));
@@ -2191,14 +1591,14 @@
 }
 
 :root[data-theme='light'] .dashboard-layout.dashboard-layout .dashboard-topbar-shell .dashboard-project-selector {
-  border-color: #456575 !important;
-  background-color: #456575 !important;
-  color: #ffffff !important;
+  border-color: var(--ui-accent) !important;
+  background-color: var(--ui-accent) !important;
+  color: var(--ui-accent-fg) !important;
 }
 
 :root[data-theme='light'] .dashboard-layout.dashboard-layout .dashboard-topbar-shell .dashboard-project-selector:hover {
-  border-color: #3d5969 !important;
-  background-color: #3d5969 !important;
+  border-color: var(--ui-accent-hover) !important;
+  background-color: var(--ui-accent-hover) !important;
 }
 
 :root[data-theme='light'] .dashboard-layout.dashboard-layout .dashboard-topbar-shell .dashboard-project-selector * {
@@ -2273,4 +1673,104 @@
 :root[data-theme='light'] .recovery-review-content .recovery-review-icon {
   color: var(--ui-accent-strong) !important;
   stroke: currentColor;
+}
+
+/* ------------------------------------------------------------------ */
+/* Brand and icon colour fixes. Kept last and extra-specific on purpose: */
+/* earlier broad rules recolour every svg inside dashboard buttons.     */
+/* ------------------------------------------------------------------ */
+
+/* One logo everywhere: the landing page mark (accent square, white W) */
+:root[data-theme] :is(body) .workpilot-logo-icon.workpilot-logo-icon.workpilot-logo-icon.workpilot-logo-icon.workpilot-logo-icon {
+  background-color: var(--ui-accent) !important;
+  border-color: var(--ui-accent) !important;
+  color: #ffffff !important;
+}
+
+:root[data-theme] :is(body) .workpilot-logo-icon.workpilot-logo-icon.workpilot-logo-icon.workpilot-logo-icon.workpilot-logo-icon svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+/* Account avatar and assistant robot: white icon on the accent fill */
+:root[data-theme] :is(body) .dashboard-layout .dashboard-account-avatar-icon.dashboard-account-avatar-icon.dashboard-account-avatar-icon.dashboard-account-avatar-icon.dashboard-account-avatar-icon,
+:root[data-theme] :is(body) .assistant-bot-trigger.assistant-bot-trigger.assistant-bot-trigger.assistant-bot-trigger.assistant-bot-trigger,
+:root[data-theme] :is(body) .assistant-bot-trigger.assistant-bot-trigger.assistant-bot-trigger.assistant-bot-trigger.assistant-bot-trigger svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Notifications: readable badge and clear unread rows in every theme.  */
+/* Extra-specific because broad dashboard button rules recolour text.   */
+/* ------------------------------------------------------------------ */
+
+:root[data-theme] :is(body) .dashboard-notification-badge.dashboard-notification-badge.dashboard-notification-badge.dashboard-notification-badge.dashboard-notification-badge {
+  background-color: var(--ui-danger) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 2px solid var(--ui-surface) !important;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25) !important;
+  animation: notification-badge-pop 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme] :is(body) .dashboard-notification-bell.dashboard-notification-bell.dashboard-notification-bell.dashboard-notification-bell.dashboard-notification-bell {
+  color: var(--ui-muted) !important;
+  stroke: currentColor !important;
+}
+
+:root[data-theme] :is(body) .dashboard-notification-bell.dashboard-notification-bell.dashboard-notification-bell.dashboard-notification-bell.dashboard-notification-bell.is-unread {
+  color: var(--ui-text) !important;
+}
+
+.dashboard-notification-bell-ring {
+  transform-origin: 50% 2px;
+  animation: notification-bell-ring 700ms ease-in-out 1;
+}
+
+:root[data-theme] :is(body) .dashboard-notification-item.dashboard-notification-item.dashboard-notification-item.is-unread {
+  background-color: var(--ui-accent-soft) !important;
+  box-shadow: inset 3px 0 0 var(--ui-accent) !important;
+}
+
+:root[data-theme] :is(body) .dashboard-notification-item.dashboard-notification-item.dashboard-notification-item.is-read {
+  background-color: transparent;
+}
+
+:root[data-theme] :is(body) .dashboard-notification-item.dashboard-notification-item.dashboard-notification-item:hover {
+  background-color: var(--ui-surface-raised) !important;
+}
+
+:root[data-theme] :is(body) .dashboard-notification-dot.dashboard-notification-dot.dashboard-notification-dot.is-unread {
+  background-color: var(--ui-danger) !important;
+}
+
+:root[data-theme] :is(body) .dashboard-notification-dot.dashboard-notification-dot.dashboard-notification-dot.is-read {
+  background-color: var(--ui-border-strong) !important;
+}
+
+:root[data-theme] :is(body) .dashboard-notification-new.dashboard-notification-new.dashboard-notification-new {
+  background-color: var(--ui-danger-bg) !important;
+  color: var(--ui-danger) !important;
+}
+
+@keyframes notification-badge-pop {
+  0% { transform: scale(0.4); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+@keyframes notification-bell-ring {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(14deg); }
+  40% { transform: rotate(-11deg); }
+  60% { transform: rotate(7deg); }
+  80% { transform: rotate(-4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-notification-bell-ring,
+  .dashboard-notification-badge {
+    animation: none !important;
+  }
 }

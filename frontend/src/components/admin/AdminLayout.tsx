@@ -1,6 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { IconAdminNavActivity, IconAdminNavBarChart3, IconAdminNavBuilding2, IconAdminNavKeyRound, IconAdminNavLayoutDashboard, IconAdminNavMail, IconAdminNavSettings, IconAdminNavUserCheck, IconAdminNavUsersRound } from '../../icons';
+import {
+  IconAdminNavActivity,
+  IconAdminNavBarChart3,
+  IconAdminNavBuilding2,
+  IconAdminNavKeyRound,
+  IconAdminNavLayoutDashboard,
+  IconAdminNavMail,
+  IconAdminNavSettings,
+  IconAdminNavUserCheck,
+  IconAdminNavUsersRound,
+} from '../../icons';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import { AdministeredCompany } from '../../types';
@@ -43,8 +53,6 @@ export const AdminLayout: React.FC = () => {
     }
   }, []);
 
-  // Re-check on navigation and when the tab regains focus, so a completed
-  // ownership transfer takes effect without a reload.
   useEffect(() => {
     void refreshCompanies();
   }, [refreshCompanies, location.pathname]);
@@ -57,8 +65,6 @@ export const AdminLayout: React.FC = () => {
 
   const allowed = companies.some((company) => company.id === currentId);
 
-  // Lost admin rights (e.g. ownership transferred): refresh the user so the
-  // rest of the app stops offering the Admin console.
   useEffect(() => {
     if (loaded && currentId !== null && !allowed) {
       void refreshUser();
@@ -95,22 +101,19 @@ export const AdminLayout: React.FC = () => {
     navigate(adminPath(nextId, rest));
   };
 
-  // Same look as the project picker it replaces in the top bar.
   const companyPicker = (
-    <div className="dashboard-control flex min-w-0 items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.025] px-2.5 py-2 text-sm sm:px-3">
-      <span className="dashboard-project-icon flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-violet-400/15 bg-violet-500/15">
-        <IconAdminNavBuilding2 className="dashboard-topbar-icon h-4 w-4 text-violet-300" />
-      </span>
+    <div className="flex min-w-0 items-center gap-2.5 rounded-lg border border-[var(--ui-border-strong)] bg-[var(--ui-surface)] px-3 py-1.5 text-sm">
+      <IconAdminNavBuilding2 className="h-4 w-4 shrink-0 text-[var(--ui-accent)]" strokeWidth={1.75} />
       <span className="min-w-0 text-left">
-        <span className="hidden text-[9px] font-semibold uppercase tracking-[0.12em] text-[#8F83A7] sm:block">
-          Administering
+        <span className="hidden text-[11px] text-[var(--ui-subtle)] sm:inline sm:mr-1.5">
+          Company:
         </span>
         {companies.length > 1 && currentId ? (
           <select
             aria-label="Switch company"
             value={currentId}
             onChange={(event) => switchCompany(Number(event.target.value))}
-            className="max-w-[200px] rounded-md bg-transparent font-medium text-[#F3EDFF] focus:outline-none"
+            className="max-w-[200px] rounded bg-transparent font-medium text-[var(--ui-text)] focus:outline-none"
           >
             {companies.map((company) => (
               <option key={company.id} value={company.id}>
@@ -119,7 +122,7 @@ export const AdminLayout: React.FC = () => {
             ))}
           </select>
         ) : (
-          <span className="block max-w-[160px] truncate font-medium text-[#F3EDFF] sm:max-w-[240px]">
+          <span className="max-w-[160px] truncate font-medium text-[var(--ui-text)] sm:max-w-[240px]">
             {current?.name ?? (loaded ? '—' : 'Loading...')}
           </span>
         )}

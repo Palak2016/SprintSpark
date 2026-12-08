@@ -1,96 +1,19 @@
 import { createElement } from 'react';
 import focusGuardianSvg from './assets/icons/focus-guardian.svg';
 import {
-  MdAccessTime,
-  MdAccountTree,
-  MdAdd,
-  MdArrowBack,
-  MdArrowDownward,
-  MdArrowForward,
-  MdArrowOutward,
-  MdAssignment,
-  MdBusiness,
-  MdBusinessCenter,
-  MdCalendarMonth,
-  MdCancel,
-  MdChat,
-  MdCheck,
-  MdCheckBox,
-  MdCheckCircle,
-  MdChecklist,
-  MdChevronRight,
-  MdClose,
-  MdCompareArrows,
-  MdContentPaste,
-  MdDashboard,
-  MdDelete,
-  MdDescription,
-  MdDownload,
-  MdEdit,
-  MdError,
-  MdEvent,
-  MdEventAvailable,
-  MdExpandLess,
-  MdExpandMore,
-  MdFactCheck,
-  MdFavorite,
-  MdFilterList,
-  MdFormatQuote,
-  MdGppMaybe,
-  MdGpsFixed,
-  MdGroup,
-  MdGroups,
-  MdHelp,
-  MdHistory,
-  MdHowToReg,
-  MdHub,
-  MdInbox,
-  MdInfo,
-  MdInsights,
-  MdKey,
-  MdLayers,
-  MdLink,
-  MdList,
-  MdLock,
-  MdLogout,
-  MdMail,
-  MdMenu,
-  MdMessage,
-  MdNotifications,
-  MdPalette,
-  MdPerson,
-  MdPersonAdd,
-  MdPlayCircle,
-  MdPowerSettingsNew,
-  MdRefresh,
-  MdRemove,
-  MdReportProblem,
-  MdSave,
-  MdSchedule,
-  MdSearch,
-  MdSend,
-  MdSettings,
-  MdSpeed,
-  MdTimer,
-  MdTune,
-  MdVerifiedUser,
-  MdViewKanban,
-  MdViewTimeline,
-  MdVisibility,
-  MdVisibilityOff,
-  MdWarningAmber,
-  MdWorkspacePremium,
-} from 'react-icons/md';
-import {
   LuActivity,
   LuArrowDownRight,
+  LuArrowLeft,
   LuArrowLeftRight,
   LuArrowRight,
   LuArrowUpRight,
   LuBadgeCheck,
   LuBan,
   LuBell,
+  LuBot,
+  LuBriefcaseBusiness,
   LuBuilding2,
+  LuCalendar,
   LuCalendarCheck,
   LuCalendarClock,
   LuCalendarDays,
@@ -101,12 +24,15 @@ import {
   LuChevronDown,
   LuChevronLeft,
   LuChevronRight,
+  LuChevronUp,
   LuCircle,
   LuCircleAlert,
   LuCircleCheck,
   LuCircleDot,
   LuCircleHelp,
   LuCirclePlay,
+  LuCircleX,
+  LuClipboard,
   LuClipboardCheck,
   LuClipboardList,
   LuClock,
@@ -114,23 +40,34 @@ import {
   LuColumns3,
   LuCompass,
   LuCrosshair,
+  LuCrown,
   LuDatabase,
+  LuDownload,
   LuEye,
+  LuEyeOff,
   LuFileCheck2,
   LuFileQuestion,
   LuFileSearch,
+  LuFileText,
   LuFlag,
   LuFolderKanban,
   LuGauge,
+  LuGitBranch,
+  LuGitCompareArrows,
   LuHandHeart,
   LuHardDrive,
+  LuHeart,
   LuHistory,
   LuHouse,
+  LuInbox,
   LuInfo,
+  LuKey,
   LuKeyRound,
+  LuLayers,
   LuLayers3,
   LuLayoutDashboard,
   LuLink2,
+  LuList,
   LuListChecks,
   LuListTodo,
   LuLoaderCircle,
@@ -139,13 +76,21 @@ import {
   LuLogOut,
   LuMail,
   LuMenu,
+  LuMessageSquare,
   LuMessageSquareText,
+  LuMinus,
   LuMoon,
   LuMoveUpRight,
+  LuNetwork,
   LuOctagonAlert,
+  LuPalette,
   LuPencil,
+  LuPlus,
+  LuPower,
+  LuQuote,
   LuRefreshCw,
   LuRoute,
+  LuSave,
   LuSearch,
   LuSend,
   LuSettings,
@@ -153,110 +98,113 @@ import {
   LuShieldCheck,
   LuShieldQuestion,
   LuSlidersHorizontal,
-  LuSparkles,
+  LuSlidersVertical,
+  LuSquareCheck,
   LuSun,
   LuTable2,
   LuTarget,
   LuTimer,
+  LuTrash2,
   LuTriangleAlert,
   LuUserCheck,
+  LuUserPlus,
   LuUserRound,
   LuUserRoundCheck,
   LuUsers,
   LuUsersRound,
-  LuWandSparkles,
   LuWorkflow,
   LuX,
   LuZap,
 } from 'react-icons/lu';
 
-export const IconActivity = MdInsights;
-export const IconAlertCircle = MdError;
-export const IconAlertOctagon = MdReportProblem;
-export const IconAlertTriangle = MdWarningAmber;
-export const IconArrowDownRight = MdArrowDownward;
-export const IconArrowLeft = MdArrowBack;
-export const IconArrowRight = MdArrowForward;
-export const IconArrowUpRight = MdArrowOutward;
-export const IconBell = MdNotifications;
-export const IconBriefcaseBusiness = MdBusinessCenter;
-export const IconBuilding2 = MdBusiness;
-export const IconCalendar = MdCalendarMonth;
-export const IconCalendarCheck = MdEventAvailable;
-export const IconCalendarClock = MdEvent;
-export const IconCalendarDays = MdCalendarMonth;
-export const IconChartNoAxesCombined = MdInsights;
-export const IconCheck = MdCheck;
-export const IconCheckCircle2 = MdCheckCircle;
-export const IconCheckSquare = MdCheckBox;
-export const IconChevronDown = MdExpandMore;
-export const IconChevronRight = MdChevronRight;
-export const IconCircleAlert = MdError;
-export const IconCircleCheck = MdCheckCircle;
-export const IconCircleHelp = MdHelp;
-export const IconClipboard = MdContentPaste;
-export const IconClipboardCheck = MdFactCheck;
-export const IconClipboardList = MdAssignment;
-export const IconClock = MdAccessTime;
-export const IconClock3 = MdSchedule;
-export const IconCrown = MdWorkspacePremium;
-export const IconDownload = MdDownload;
-export const IconEdit3 = MdEdit;
-export const IconError = MdError;
-export const IconEye = MdVisibility;
-export const IconEyeOff = MdVisibilityOff;
-export const IconFileText = MdDescription;
-export const IconFilter = MdFilterList;
-export const IconFolderKanban = MdViewKanban;
-export const IconGanttChartSquare = MdViewTimeline;
-export const IconGauge = MdSpeed;
-export const IconGitCompareArrows = MdCompareArrows;
-export const IconHeart = MdFavorite;
-export const IconHelpCircle = MdHelp;
-export const IconHistory = MdHistory;
-export const IconInbox = MdInbox;
-export const IconInfo = MdInfo;
-export const IconKanban = MdViewKanban;
-export const IconKey = MdKey;
-export const IconKeyRound = MdKey;
-export const IconLayers = MdLayers;
-export const IconLayoutDashboard = MdDashboard;
-export const IconLink2 = MdLink;
-export const IconList = MdList;
-export const IconListChecks = MdChecklist;
-export const IconLockKeyhole = MdLock;
-export const IconLogOut = MdLogout;
-export const IconMail = MdMail;
-export const IconMenu = MdMenu;
-export const IconMessageSquare = MdMessage;
-export const IconMessageSquareText = MdChat;
-export const IconMinus = MdRemove;
-export const IconNetwork = MdHub;
-export const IconPalette = MdPalette;
-export const IconPencil = MdEdit;
-export const IconPlayCircle = MdPlayCircle;
-export const IconPlus = MdAdd;
-export const IconPower = MdPowerSettingsNew;
-export const IconQuote = MdFormatQuote;
-export const IconRefresh = MdRefresh;
-export const IconSave = MdSave;
-export const IconSearch = MdSearch;
-export const IconSend = MdSend;
-export const IconSettings = MdSettings;
-export const IconSettings2 = MdTune;
-export const IconShieldAlert = MdGppMaybe;
-export const IconShieldCheck = MdVerifiedUser;
-export const IconTarget = MdGpsFixed;
-export const IconTimer = MdTimer;
-export const IconTrash2 = MdDelete;
-export const IconUserCheck = MdHowToReg;
-export const IconUserPlus = MdPersonAdd;
-export const IconUserRound = MdPerson;
-export const IconUsers = MdGroup;
-export const IconUsersRound = MdGroups;
-export const IconWorkflow = MdAccountTree;
-export const IconX = MdClose;
-export const IconXCircle = MdCancel;
+export const IconActivity = LuActivity;
+export const IconAlertCircle = LuCircleAlert;
+export const IconAlertOctagon = LuOctagonAlert;
+export const IconAlertTriangle = LuTriangleAlert;
+export const IconArrowDownRight = LuArrowDownRight;
+export const IconArrowLeft = LuArrowLeft;
+export const IconArrowRight = LuArrowRight;
+export const IconArrowUpRight = LuArrowUpRight;
+export const IconBell = LuBell;
+export const IconBot = LuBot;
+export const IconBriefcaseBusiness = LuBriefcaseBusiness;
+export const IconBuilding2 = LuBuilding2;
+export const IconCalendar = LuCalendar;
+export const IconCalendarCheck = LuCalendarCheck;
+export const IconCalendarClock = LuCalendarClock;
+export const IconCalendarDays = LuCalendarDays;
+export const IconChartNoAxesCombined = LuChartNoAxesCombined;
+export const IconCheck = LuCheck;
+export const IconCheckCircle2 = LuCircleCheck;
+export const IconCheckSquare = LuSquareCheck;
+export const IconChevronDown = LuChevronDown;
+export const IconChevronRight = LuChevronRight;
+export const IconCircleAlert = LuCircleAlert;
+export const IconCircleCheck = LuCircleCheck;
+export const IconCircleHelp = LuCircleHelp;
+export const IconClipboard = LuClipboard;
+export const IconClipboardCheck = LuClipboardCheck;
+export const IconClipboardList = LuClipboardList;
+export const IconClock = LuClock;
+export const IconClock3 = LuClock3;
+export const IconCrown = LuCrown;
+export const IconDownload = LuDownload;
+export const IconEdit3 = LuPencil;
+export const IconError = LuCircleAlert;
+export const IconEye = LuEye;
+export const IconEyeOff = LuEyeOff;
+export const IconFileText = LuFileText;
+export const IconFilter = LuSlidersHorizontal;
+export const IconFolderKanban = LuFolderKanban;
+export const IconGanttChartSquare = LuColumns3;
+export const IconGauge = LuGauge;
+export const IconGitCompareArrows = LuGitCompareArrows;
+export const IconHeart = LuHeart;
+export const IconHelpCircle = LuCircleHelp;
+export const IconHistory = LuHistory;
+export const IconInbox = LuInbox;
+export const IconInfo = LuInfo;
+export const IconKanban = LuColumns3;
+export const IconKey = LuKey;
+export const IconKeyRound = LuKeyRound;
+export const IconLayers = LuLayers;
+export const IconLayoutDashboard = LuLayoutDashboard;
+export const IconLink2 = LuLink2;
+export const IconList = LuList;
+export const IconListChecks = LuListChecks;
+export const IconLockKeyhole = LuLockKeyhole;
+export const IconLogOut = LuLogOut;
+export const IconMail = LuMail;
+export const IconMenu = LuMenu;
+export const IconMessageSquare = LuMessageSquare;
+export const IconMessageSquareText = LuMessageSquareText;
+export const IconMinus = LuMinus;
+export const IconNetwork = LuNetwork;
+export const IconPalette = LuPalette;
+export const IconPencil = LuPencil;
+export const IconPlayCircle = LuCirclePlay;
+export const IconPlus = LuPlus;
+export const IconPower = LuPower;
+export const IconQuote = LuQuote;
+export const IconRefresh = LuRefreshCw;
+export const IconSave = LuSave;
+export const IconSearch = LuSearch;
+export const IconSend = LuSend;
+export const IconSettings = LuSettings;
+export const IconSettings2 = LuSlidersVertical;
+export const IconShieldAlert = LuShieldAlert;
+export const IconShieldCheck = LuShieldCheck;
+export const IconTarget = LuTarget;
+export const IconTimer = LuTimer;
+export const IconTrash2 = LuTrash2;
+export const IconUserCheck = LuUserCheck;
+export const IconUserPlus = LuUserPlus;
+export const IconUserRound = LuUserRound;
+export const IconUsers = LuUsers;
+export const IconUsersRound = LuUsersRound;
+export const IconWorkflow = LuWorkflow;
+export const IconX = LuX;
+export const IconXCircle = LuCircleX;
 
 // Admin navigation icons
 export const IconAdminNavActivity = LuActivity;
@@ -268,6 +216,7 @@ export const IconAdminNavMail = LuMail;
 export const IconAdminNavSettings = LuSettings;
 export const IconAdminNavUserCheck = LuUserCheck;
 export const IconAdminNavUsersRound = LuUsersRound;
+
 // Analytics icons
 export const IconAnalyticsAlertCircle = LuCircleAlert;
 export const IconAnalyticsAlertTriangle = LuTriangleAlert;
@@ -276,6 +225,7 @@ export const IconAnalyticsCheckCircle2 = LuCircleCheck;
 export const IconAnalyticsCircle = LuCircle;
 export const IconAnalyticsRefreshCw = LuRefreshCw;
 export const IconAnalyticsTable2 = LuTable2;
+
 // Dashboard icons
 export const IconDashboardArrowUpRight = LuArrowUpRight;
 export const IconDashboardBell = LuBell;
@@ -286,6 +236,7 @@ export const IconDashboardFolderKanban = LuFolderKanban;
 export const IconDashboardLayers3 = LuLayers3;
 export const IconDashboardLogOut = LuLogOut;
 export const IconDashboardMenu = LuMenu;
+
 // Landing page icons
 export const IconLandingActivity = LuActivity;
 export const IconLandingAlertTriangle = LuTriangleAlert;
@@ -309,35 +260,37 @@ export const IconLandingMoveUpRight = LuMoveUpRight;
 export const IconLandingShieldCheck = LuShieldCheck;
 export const IconLandingUsers = LuUsers;
 export const IconLandingWorkflow = LuWorkflow;
-export const IconLandingWorkflowRecovery = LuWandSparkles;
+export const IconLandingWorkflowRecovery = LuGitBranch;
 export const IconLandingZap = LuZap;
+
 // Manager view icons
-export const IconManagerActivity = MdInsights;
-export const IconManagerAlertOctagon = MdReportProblem;
-export const IconManagerAlertTriangle = MdWarningAmber;
-export const IconManagerArrowRight = MdArrowForward;
-export const IconManagerArrowUpRight = MdArrowOutward;
-export const IconManagerBuilding2 = MdBusiness;
-export const IconManagerCalendar = MdEvent;
-export const IconManagerCalendarDays = MdCalendarMonth;
-export const IconManagerCheckCircle2 = MdCheckCircle;
-export const IconManagerCheckSquare = MdCheckBox;
-export const IconManagerChevronDown = MdExpandMore;
-export const IconManagerChevronUp = MdExpandLess;
-export const IconManagerCircleAlert = MdError;
-export const IconManagerClipboardCheck = MdFactCheck;
-export const IconManagerClock = MdAccessTime;
-export const IconManagerFileText = MdDescription;
-export const IconManagerFolderKanban = MdViewKanban;
-export const IconManagerHelpCircle = MdHelp;
-export const IconManagerHistory = MdHistory;
-export const IconManagerMessageSquareText = MdMessage;
-export const IconManagerRefreshCw = MdRefresh;
-export const IconManagerRun = MdPlayCircle;
-export const IconManagerSearch = MdSearch;
-export const IconManagerShieldCheck = MdVerifiedUser;
-export const IconManagerUser = MdPerson;
-export const IconManagerUsersRound = MdGroups;
+export const IconManagerActivity = LuActivity;
+export const IconManagerAlertOctagon = LuOctagonAlert;
+export const IconManagerAlertTriangle = LuTriangleAlert;
+export const IconManagerArrowRight = LuArrowRight;
+export const IconManagerArrowUpRight = LuArrowUpRight;
+export const IconManagerBuilding2 = LuBuilding2;
+export const IconManagerCalendar = LuCalendar;
+export const IconManagerCalendarDays = LuCalendarDays;
+export const IconManagerCheckCircle2 = LuCircleCheck;
+export const IconManagerCheckSquare = LuSquareCheck;
+export const IconManagerChevronDown = LuChevronDown;
+export const IconManagerChevronUp = LuChevronUp;
+export const IconManagerCircleAlert = LuCircleAlert;
+export const IconManagerClipboardCheck = LuClipboardCheck;
+export const IconManagerClock = LuClock;
+export const IconManagerFileText = LuFileText;
+export const IconManagerFolderKanban = LuFolderKanban;
+export const IconManagerHelpCircle = LuCircleHelp;
+export const IconManagerHistory = LuHistory;
+export const IconManagerMessageSquareText = LuMessageSquareText;
+export const IconManagerRefreshCw = LuRefreshCw;
+export const IconManagerRun = LuCirclePlay;
+export const IconManagerSearch = LuSearch;
+export const IconManagerShieldCheck = LuShieldCheck;
+export const IconManagerUser = LuUserRound;
+export const IconManagerUsersRound = LuUsersRound;
+
 // Sidebar icons
 export const IconSidebarActivityHistory = LuHistory;
 export const IconSidebarAdminTransfer = LuArrowLeftRight;
@@ -372,6 +325,7 @@ export const IconSidebarTeamCapacity = LuUsersRound;
 export const IconSidebarUserRound = LuUserRound;
 export const IconSidebarUsersRound = LuUsersRound;
 export const IconSidebarX = LuX;
+
 // Landing section icons
 export const IconLandingWorkflowEvidence = LuFileSearch;
 export const IconLandingChallengeVisibility = LuLayers3;
@@ -385,7 +339,7 @@ export const IconLandingTrustDataQuality = LuFileQuestion;
 export const IconLandingTrustWorkflows = LuWorkflow;
 export const IconLandingPreviewRisk = LuCircleAlert;
 export const IconLandingPreviewRecovery = LuClipboardList;
-export const IconLandingPreviewSignal = LuSparkles;
+export const IconLandingPreviewSignal = LuActivity;
 export const IconLandingPreviewSignalReady = LuCircleDot;
 export const IconLandingHeroEvidence = LuShieldCheck;
 export const IconLandingHeroApproval = LuBadgeCheck;
@@ -396,6 +350,7 @@ export const IconLandingDemoApproval = LuCircleCheck;
 export const IconLandingExampleRisk = LuShieldAlert;
 export const IconLandingExampleRecovery = LuFileCheck2;
 export const IconSpinner = LuLoaderCircle;
+
 // Task icons
 export const IconTasksAlertCircle = LuCircleAlert;
 export const IconTasksAlertOctagon = LuOctagonAlert;
@@ -419,5 +374,6 @@ export const IconTasksPlayCircle = LuCirclePlay;
 export const IconTasksSearch = LuSearch;
 export const IconTasksSlidersHorizontal = LuSlidersHorizontal;
 
-export const IconFocusGuardian = ({ className }: { className?: string }) => createElement('img', { src: focusGuardianSvg, className, alt: '', 'aria-hidden': true });
+export const IconFocusGuardian = ({ className }: { className?: string }) =>
+  createElement('img', { src: focusGuardianSvg, className, alt: '', 'aria-hidden': true });
 export type { IconType } from 'react-icons';

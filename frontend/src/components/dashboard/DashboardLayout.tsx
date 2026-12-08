@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Outlet } from 'react-router-dom';
 import { NavItem, Sidebar } from './Sidebar';
@@ -29,19 +28,17 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const sidebarProps = { navItems, workspaceLabel, isAdminConsole };
 
   return (
-    <div className="dashboard-layout min-h-screen bg-[#100B1D] text-[#FAF8FF]">
+    <div className="dashboard-layout min-h-screen bg-[var(--ui-canvas)] text-[var(--ui-text)]">
       <Sidebar {...sidebarProps} />
 
       <div className="dashboard-main-shell min-w-0">
-        <div className="dashboard-topbar-shell sticky top-0 z-30">
+        <div className="dashboard-topbar-shell sticky top-0 z-30 border-b border-[var(--ui-border)] bg-[var(--ui-sidebar)]">
           <Topbar leading={topbarLeading} />
         </div>
 
-        <main className="dashboard-content-area relative min-h-[calc(100vh-56px)] overflow-x-auto bg-[#100B1D] p-4 text-[#FAF8FF] sm:p-6 lg:p-8">
-          <div className="relative z-10 mx-auto w-full max-w-400 text-[#FAF8FF]">
-            <div className="[&_h1]:text-[#FAF8FF] [&_h2]:text-[#FAF8FF] [&_h3]:text-[#FAF8FF] [&_p]:text-[#B7ADC9] [&_label]:text-[#B7ADC9]">
-              <Outlet context={outletContext} />
-            </div>
+        <main className="dashboard-content-area relative min-h-[calc(100vh-56px)] overflow-x-auto bg-[var(--ui-canvas)] p-4 text-[var(--ui-text)] sm:p-6 lg:p-8">
+          <div className="relative z-10 mx-auto w-full max-w-[1480px] text-[var(--ui-text)]">
+            <Outlet context={outletContext} />
           </div>
         </main>
       </div>

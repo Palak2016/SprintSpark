@@ -1,24 +1,30 @@
 import React, { useId, useMemo, useRef, useState } from 'react';
-import { IconAnalyticsAlertCircle, IconAnalyticsAlertTriangle, IconAnalyticsCheckCircle2, IconAnalyticsCircle, IconAnalyticsTable2, IconSpinner } from '../../icons';
+import {
+  IconAnalyticsAlertCircle,
+  IconAnalyticsAlertTriangle,
+  IconAnalyticsCheckCircle2,
+  IconAnalyticsCircle,
+  IconAnalyticsTable2,
+  IconTasksCircleDot,
+} from '../../icons';
 import { niceTicks } from '../../utils/planning';
 
 /*
- * Lightweight SVG charts for the dark dashboard surface (#19112B).
- * Colors were checked with the data-viz palette validator against that
- * surface; status colors always ship with an icon and a text label.
+ * Lightweight SVG charts aligned to the semantic surface & status tokens.
+ * Status series always ship with an icon and a text label.
  */
 export const CHART_COLORS = {
-  neutral: '#b8aecb', // to do / planned
-  progress: '#3987e5', // in progress / actual / series 1
-  critical: '#d03b3b', // blocked / high risk
-  good: '#0ca30c', // completed / low risk
-  warning: '#fab219', // medium risk
-  serious: '#ec835a', // overdue / over capacity
-  grid: 'rgba(255,255,255,0.07)',
-  axis: 'rgba(255,255,255,0.16)',
-  muted: '#8f84a3',
-  text: '#d8cfe7',
-  today: '#c4b5fd',
+  neutral: 'var(--ui-subtle)', // to do / planned
+  progress: 'var(--ui-accent)', // in progress / actual / series 1
+  critical: 'var(--ui-danger)', // blocked / high risk
+  good: 'var(--ui-success)', // completed / low risk
+  warning: 'var(--ui-warning)', // medium risk
+  serious: '#c96a3b', // overdue / over capacity
+  grid: 'var(--ui-border)',
+  axis: 'var(--ui-border-strong)',
+  muted: 'var(--ui-subtle)',
+  text: 'var(--ui-text)',
+  today: 'var(--ui-accent-ink)',
 };
 
 // ---------------------------------------------------------------------------
@@ -52,20 +58,24 @@ export const ChartCard: React.FC<ChartCardProps> = ({
   const canShowTable = Boolean(table) && !isLoading && !error && !emptyMessage;
 
   return (
-    <section className={`flex min-w-0 flex-col rounded-2xl border border-white/[0.08] bg-[#19112B] p-4 sm:p-5 ${className}`}>
+    <section
+      className={`flex min-w-0 flex-col rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-5 shadow-[var(--shadow-card)] ${className}`}
+    >
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-[#FAF8FF]">{title}</h3>
-          {description && <p className="mt-1 text-xs leading-5 text-[#A99DBD]">{description}</p>}
+          <h3 className="text-sm font-medium text-[var(--ui-text)]">{title}</h3>
+          {description && (
+            <p className="mt-1 text-xs leading-5 text-[var(--ui-muted)]">{description}</p>
+          )}
         </div>
         {canShowTable && (
           <button
             type="button"
             onClick={() => setShowTable((v) => !v)}
             aria-pressed={showTable}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 px-2 py-1 text-[11px] font-medium text-[#B7ADC9] transition hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-violet-300"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface-raised)] px-2.5 py-1.5 text-xs font-medium text-[var(--ui-muted)] transition-colors hover:border-[var(--ui-border-strong)] hover:text-[var(--ui-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-accent)]"
           >
-            <IconAnalyticsTable2 className="h-3.5 w-3.5" />
+            <IconAnalyticsTable2 className="h-3.5 w-3.5" strokeWidth={1.75} />
             {showTable ? 'Chart' : 'Table'}
           </button>
         )}
@@ -73,18 +83,21 @@ export const ChartCard: React.FC<ChartCardProps> = ({
 
       <div className="min-w-0 flex-1">
         {isLoading ? (
-          <div className="space-y-2" aria-busy="true" aria-label={`Loading ${title}`}>
-            <div className="h-3 w-2/3 animate-pulse rounded bg-white/[0.06]" />
-            <div className="h-24 animate-pulse rounded-lg bg-white/[0.04]" />
-            <div className="h-3 w-1/2 animate-pulse rounded bg-white/[0.06]" />
+          <div className="space-y-2.5" aria-busy="true" aria-label={`Loading ${title}`}>
+            <div className="h-3 w-2/3 rounded bg-[var(--ui-surface-raised)]" />
+            <div className="h-24 rounded-lg bg-[var(--ui-surface-raised)]" />
+            <div className="h-3 w-1/2 rounded bg-[var(--ui-surface-raised)]" />
           </div>
         ) : error ? (
-          <div role="alert" className="flex items-start gap-2 rounded-xl border border-rose-400/20 bg-rose-500/[0.07] p-3 text-xs leading-5 text-rose-200">
-            <IconAnalyticsAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-lg border border-[var(--ui-danger-border)] bg-[var(--ui-danger-bg)] p-3 text-xs leading-5 text-[var(--ui-danger)]"
+          >
+            <IconAnalyticsAlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
             {error}
           </div>
         ) : emptyMessage ? (
-          <div className="flex min-h-28 items-center justify-center rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-xs leading-5 text-[#A99DBD]">
+          <div className="flex min-h-28 items-center justify-center rounded-lg border border-dashed border-[var(--ui-border)] px-4 py-6 text-center text-xs leading-5 text-[var(--ui-muted)]">
             {emptyMessage}
           </div>
         ) : showTable ? (
@@ -95,7 +108,9 @@ export const ChartCard: React.FC<ChartCardProps> = ({
       </div>
 
       {footnote && !isLoading && !error && (
-        <div className="mt-3 border-t border-white/[0.06] pt-3 text-[11px] leading-5 text-[#8f84a3]">{footnote}</div>
+        <div className="mt-4 border-t border-[var(--ui-border)] pt-3 text-xs leading-5 text-[var(--ui-subtle)]">
+          {footnote}
+        </div>
       )}
     </section>
   );
@@ -109,17 +124,21 @@ export const DataTable: React.FC<{ columns: string[]; rows: (string | number)[][
   <table className="w-full text-left text-xs">
     <caption className="sr-only">{caption}</caption>
     <thead>
-      <tr className="border-b border-white/10 text-[#A99DBD]">
+      <tr className="border-b border-[var(--ui-border)] text-[var(--ui-muted)]">
         {columns.map((c) => (
-          <th key={c} scope="col" className="py-1.5 pr-3 font-medium">{c}</th>
+          <th key={c} scope="col" className="py-2 pr-3 font-medium">
+            {c}
+          </th>
         ))}
       </tr>
     </thead>
     <tbody className="tabular-nums">
       {rows.map((row, i) => (
-        <tr key={i} className="border-b border-white/[0.05] text-[#D8CFE7]">
+        <tr key={i} className="border-b border-[var(--ui-border-subtle)] text-[var(--ui-text)] last:border-b-0">
           {row.map((cell, j) => (
-            <td key={j} className="py-1.5 pr-3">{cell}</td>
+            <td key={j} className="py-2 pr-3">
+              {cell}
+            </td>
           ))}
         </tr>
       ))}
@@ -137,8 +156,12 @@ const Tooltip: React.FC<{ x: number; y: number; containerWidth: number; children
   return (
     <div
       role="tooltip"
-      className="pointer-events-none absolute z-10 min-w-36 rounded-lg border border-white/10 bg-[#0F0A1A]/95 px-3 py-2 text-xs text-[#FAF8FF] shadow-xl"
-      style={{ left: flip ? undefined : x + 12, right: flip ? containerWidth - x + 12 : undefined, top: Math.max(0, y - 8) }}
+      className="pointer-events-none absolute z-10 min-w-36 rounded-lg border border-[var(--ui-border-strong)] bg-[var(--ui-surface)] px-3 py-2 text-xs text-[var(--ui-text)] shadow-[var(--shadow-popover)]"
+      style={{
+        left: flip ? undefined : x + 12,
+        right: flip ? containerWidth - x + 12 : undefined,
+        top: Math.max(0, y - 8),
+      }}
     >
       {children}
     </div>
@@ -164,7 +187,11 @@ export const StatusBreakdown: React.FC<{ segments: StatusSegment[]; unit: string
 
   return (
     <div>
-      <div className="flex h-3 w-full gap-[2px] overflow-hidden rounded" role="img" aria-label={segments.map((s) => `${s.label}: ${s.value}`).join(', ')}>
+      <div
+        className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded bg-[var(--ui-surface-raised)]"
+        role="img"
+        aria-label={segments.map((s) => `${s.label}: ${s.value}`).join(', ')}
+      >
         {visible.map((s) => (
           <div
             key={s.key}
@@ -188,13 +215,17 @@ export const StatusBreakdown: React.FC<{ segments: StatusSegment[]; unit: string
             onMouseEnter={() => setActive(s.key)}
             onMouseLeave={() => setActive(null)}
           >
-            <span className="flex min-w-0 items-center gap-2 text-[#D8CFE7]">
-              <span style={{ color: s.color }} className="shrink-0">{s.icon}</span>
+            <span className="flex min-w-0 items-center gap-2 text-[var(--ui-muted)]">
+              <span style={{ color: s.color }} className="shrink-0">
+                {s.icon}
+              </span>
               <span className="truncate">{s.label}</span>
             </span>
-            <span className="tabular-nums text-[#FAF8FF]">
+            <span className="font-mono tabular-nums text-[var(--ui-text)]">
               {s.value}
-              <span className="ml-1 text-[#8f84a3]">{total ? `${Math.round((s.value / total) * 100)}%` : ''}</span>
+              <span className="ml-1 text-[var(--ui-subtle)]">
+                {total ? `${Math.round((s.value / total) * 100)}%` : ''}
+              </span>
             </span>
           </li>
         ))}
@@ -204,10 +235,10 @@ export const StatusBreakdown: React.FC<{ segments: StatusSegment[]; unit: string
 };
 
 export const statusIcon = {
-  todo: <IconAnalyticsCircle className="h-3.5 w-3.5" />,
-  progress: <IconSpinner className="h-3.5 w-3.5 animate-spin" />,
-  blocked: <IconAnalyticsAlertTriangle className="h-3.5 w-3.5" />,
-  done: <IconAnalyticsCheckCircle2 className="h-3.5 w-3.5" />,
+  todo: <IconAnalyticsCircle className="h-3.5 w-3.5" strokeWidth={1.75} />,
+  progress: <IconTasksCircleDot className="h-3.5 w-3.5" strokeWidth={1.75} />,
+  blocked: <IconAnalyticsAlertTriangle className="h-3.5 w-3.5" strokeWidth={1.75} />,
+  done: <IconAnalyticsCheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />,
 };
 
 // ---------------------------------------------------------------------------
@@ -286,18 +317,40 @@ export const LineChart: React.FC<LineChartProps> = ({
       >
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} stroke={t === 0 ? CHART_COLORS.axis : CHART_COLORS.grid} />
-            <text x={pad.left - 6} y={y(t) + 3} textAnchor="end" fontSize="10" fill={CHART_COLORS.muted} className="tabular-nums">
+            <line
+              x1={pad.left}
+              x2={width - pad.right}
+              y1={y(t)}
+              y2={y(t)}
+              stroke={t === 0 ? CHART_COLORS.axis : CHART_COLORS.grid}
+            />
+            <text
+              x={pad.left - 6}
+              y={y(t) + 3}
+              textAnchor="end"
+              fontSize="10"
+              fill={CHART_COLORS.muted}
+              style={{ fontFamily: 'var(--font-mono)' }}
+              className="tabular-nums"
+            >
               {yFormat(t)}
             </text>
           </g>
         ))}
         {labels.map((label, i) =>
           i % labelEvery === 0 || i === n - 1 ? (
-            <text key={i} x={x(i)} y={height - 6} textAnchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'} fontSize="10" fill={CHART_COLORS.muted}>
+            <text
+              key={i}
+              x={x(i)}
+              y={height - 6}
+              textAnchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}
+              fontSize="10"
+              fill={CHART_COLORS.muted}
+              style={{ fontFamily: 'var(--font-mono)' }}
+            >
               {label}
             </text>
-          ) : null
+          ) : null,
         )}
         {series.map((s, si) => (
           <path
@@ -315,16 +368,38 @@ export const LineChart: React.FC<LineChartProps> = ({
           const last = s.values.map((v, i) => [v, i] as const).filter(([v]) => v !== null).pop();
           if (!last) return null;
           return (
-            <circle key={`${s.name}-end`} cx={x(last[1])} cy={y(last[0] as number)} r={3.5} fill={s.color} stroke="#19112B" strokeWidth={2} />
+            <circle
+              key={`${s.name}-end`}
+              cx={x(last[1])}
+              cy={y(last[0] as number)}
+              r={3.5}
+              fill={s.color}
+              stroke="var(--ui-surface)"
+              strokeWidth={2}
+            />
           );
         })}
         {hover !== null && (
           <g>
-            <line x1={x(hover)} x2={x(hover)} y1={pad.top} y2={pad.top + innerH} stroke="rgba(255,255,255,0.25)" />
+            <line
+              x1={x(hover)}
+              x2={x(hover)}
+              y1={pad.top}
+              y2={pad.top + innerH}
+              stroke="var(--ui-border-strong)"
+            />
             {series.map((s) =>
               s.values[hover] !== null ? (
-                <circle key={s.name} cx={x(hover)} cy={y(s.values[hover] as number)} r={4.5} fill={s.color} stroke="#19112B" strokeWidth={2} />
-              ) : null
+                <circle
+                  key={s.name}
+                  cx={x(hover)}
+                  cy={y(s.values[hover] as number)}
+                  r={4.5}
+                  fill={s.color}
+                  stroke="var(--ui-surface)"
+                  strokeWidth={2}
+                />
+              ) : null,
             )}
           </g>
         )}
@@ -332,14 +407,16 @@ export const LineChart: React.FC<LineChartProps> = ({
 
       {hover !== null && (
         <Tooltip x={x(hover) * scale} y={pad.top * scale} containerWidth={containerWidth}>
-          <p className="mb-1 font-semibold">{labels[hover]}</p>
+          <p className="mb-1 font-medium text-[var(--ui-text)]">{labels[hover]}</p>
           {series.map((s) => (
             <p key={s.name} className="flex items-center justify-between gap-4">
-              <span className="flex items-center gap-1.5 text-[#D8CFE7]">
+              <span className="flex items-center gap-1.5 text-[var(--ui-muted)]">
                 <span className="inline-block h-0.5 w-3" style={{ background: s.color }} />
                 {s.name}
               </span>
-              <span className="tabular-nums">{s.values[hover] === null ? '—' : yFormat(s.values[hover] as number)}</span>
+              <span className="font-mono tabular-nums text-[var(--ui-text)]">
+                {s.values[hover] === null ? '—' : yFormat(s.values[hover] as number)}
+              </span>
             </p>
           ))}
           {tooltipExtra?.(hover)}
@@ -347,11 +424,19 @@ export const LineChart: React.FC<LineChartProps> = ({
       )}
 
       {series.length > 1 && (
-        <div className="mt-2 flex flex-wrap gap-4 text-[11px] text-[#B7ADC9]">
+        <div className="mt-2 flex flex-wrap gap-4 text-xs text-[var(--ui-muted)]">
           {series.map((s) => (
             <span key={s.name} className="inline-flex items-center gap-1.5">
               <svg width="16" height="6" aria-hidden="true">
-                <line x1="0" x2="16" y1="3" y2="3" stroke={s.color} strokeWidth="2" strokeDasharray={s.dashed ? '4 3' : undefined} />
+                <line
+                  x1="0"
+                  x2="16"
+                  y1="3"
+                  y2="3"
+                  stroke={s.color}
+                  strokeWidth="2"
+                  strokeDasharray={s.dashed ? '4 3' : undefined}
+                />
               </svg>
               {s.name}
             </span>
@@ -392,19 +477,30 @@ export const CapacityBars: React.FC<{
     <div>
       <ul className="space-y-3.5" aria-describedby={`${id}-legend`}>
         {rows.map((row) => (
-          <li key={row.key} className="grid grid-cols-[minmax(0,7.5rem)_1fr] items-center gap-3 text-xs sm:grid-cols-[minmax(0,9rem)_1fr]">
-            <span className="truncate text-[#D8CFE7]" title={row.label}>{row.label}</span>
+          <li
+            key={row.key}
+            className="grid grid-cols-[minmax(0,7.5rem)_1fr] items-center gap-3 text-xs sm:grid-cols-[minmax(0,9rem)_1fr]"
+          >
+            <span className="truncate text-[var(--ui-text)]" title={row.label}>
+              {row.label}
+            </span>
             <div
               className="group relative"
               title={`${row.label}: ${row.value.toFixed(1)}${unit} ${valueLabel.toLowerCase()}${
-                row.capacity != null ? `, ${row.capacity.toFixed(1)}${unit} ${capacityLabel?.toLowerCase() ?? 'capacity'}` : ''
-              }${row.compareValue != null ? `, ${compareLabel?.toLowerCase() ?? 'before'} ${row.compareValue.toFixed(1)}${unit}` : ''}`}
+                row.capacity != null
+                  ? `, ${row.capacity.toFixed(1)}${unit} ${capacityLabel?.toLowerCase() ?? 'capacity'}`
+                  : ''
+              }${
+                row.compareValue != null
+                  ? `, ${compareLabel?.toLowerCase() ?? 'before'} ${row.compareValue.toFixed(1)}${unit}`
+                  : ''
+              }`}
             >
-              <div className="relative h-5">
+              <div className="relative h-5 rounded bg-[var(--ui-surface-raised)]">
                 {row.compareValue != null && (
                   <div
                     className="absolute top-0 h-1.5 rounded-r-[4px]"
-                    style={{ width: pct(row.compareValue), background: CHART_COLORS.neutral, opacity: 0.55 }}
+                    style={{ width: pct(row.compareValue), background: CHART_COLORS.neutral, opacity: 0.45 }}
                   />
                 )}
                 <div
@@ -419,19 +515,32 @@ export const CapacityBars: React.FC<{
                 />
                 {row.capacity != null && (
                   <div
-                    className="absolute -top-0.5 h-6 w-[2px] rounded bg-[#FAF8FF]"
+                    className="absolute -top-0.5 h-6 w-0.5 rounded bg-[var(--ui-text)]"
                     style={{ left: `calc(${pct(row.capacity)} - 1px)` }}
                     aria-hidden="true"
                   />
                 )}
               </div>
-              <div className="mt-0.5 flex items-center gap-2 text-[11px] tabular-nums text-[#A99DBD]">
-                <span className="text-[#FAF8FF]">{row.value.toFixed(1)}{unit}</span>
-                {row.capacity != null && <span>of {row.capacity.toFixed(1)}{unit}</span>}
-                {row.compareValue != null && <span>(was {row.compareValue.toFixed(1)}{unit})</span>}
+              <div className="mt-1 flex items-center gap-2 text-xs tabular-nums text-[var(--ui-muted)]">
+                <span className="font-mono font-medium text-[var(--ui-text)]">
+                  {row.value.toFixed(1)}
+                  {unit}
+                </span>
+                {row.capacity != null && (
+                  <span>
+                    of {row.capacity.toFixed(1)}
+                    {unit}
+                  </span>
+                )}
+                {row.compareValue != null && (
+                  <span>
+                    (was {row.compareValue.toFixed(1)}
+                    {unit})
+                  </span>
+                )}
                 {row.over && (
-                  <span className="inline-flex items-center gap-1 text-[#ec835a]">
-                    <IconAnalyticsAlertTriangle className="h-3 w-3" /> Over capacity
+                  <span className="inline-flex items-center gap-1 text-[#c96a3b]">
+                    <IconAnalyticsAlertTriangle className="h-3 w-3" strokeWidth={1.75} /> Over capacity
                   </span>
                 )}
                 {row.note && <span className="truncate">{row.note}</span>}
@@ -440,20 +549,23 @@ export const CapacityBars: React.FC<{
           </li>
         ))}
       </ul>
-      <div id={`${id}-legend`} className="mt-4 flex flex-wrap gap-4 text-[11px] text-[#B7ADC9]">
+      <div id={`${id}-legend`} className="mt-4 flex flex-wrap gap-4 text-xs text-[var(--ui-muted)]">
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-3 rounded-sm" style={{ background: CHART_COLORS.progress }} />
           {valueLabel}
         </span>
         {capacityLabel && (
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-3 w-[2px] rounded bg-[#FAF8FF]" />
+            <span className="inline-block h-3 w-0.5 rounded bg-[var(--ui-text)]" />
             {capacityLabel}
           </span>
         )}
         {compareLabel && (
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-1.5 w-3 rounded-sm" style={{ background: CHART_COLORS.neutral, opacity: 0.55 }} />
+            <span
+              className="inline-block h-1.5 w-3 rounded-sm"
+              style={{ background: CHART_COLORS.neutral, opacity: 0.45 }}
+            />
             {compareLabel}
           </span>
         )}
@@ -470,7 +582,7 @@ export const useChartLabels = (dates: string[]) =>
           day: 'numeric',
           month: 'short',
           timeZone: 'UTC',
-        })
+        }),
       ),
-    [dates]
+    [dates],
   );

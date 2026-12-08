@@ -189,7 +189,7 @@ export const TechStackPicker: React.FC<TechStackPickerProps> = ({
       {isOpen && (
         <div
           id={`${idPrefix}-menu`}
-          className="tech-picker-menu absolute left-0 right-0 z-30 mt-2 w-full rounded-xl border p-3 shadow-2xl"
+          className="tech-picker-menu absolute left-0 right-0 z-30 mt-2 w-full rounded-xl border p-3 shadow-[var(--shadow-popover)]"
         >
           <label htmlFor={`${idPrefix}-search`} className="sr-only">
             Search catalog or enter a custom technology
@@ -242,7 +242,7 @@ export const TechStackPicker: React.FC<TechStackPickerProps> = ({
                 <IconPlus className="h-3.5 w-3.5 shrink-0" />
                 Add custom technology: “{trimmedQuery}”
               </span>
-              <span className="shrink-0 text-[10px] uppercase tracking-wider opacity-80">
+              <span className="shrink-0 font-mono text-xs opacity-80">
                 Enter
               </span>
             </button>
@@ -270,7 +270,7 @@ export const TechStackPicker: React.FC<TechStackPickerProps> = ({
                     checked={isSelected}
                     disabled={disabled}
                     onChange={() => toggleOption(option)}
-                    className="h-4 w-4 shrink-0 accent-[#475569]"
+                    className="h-4 w-4 shrink-0 accent-[var(--ui-accent-strong)]"
                   />
                   <span className="truncate">{option}</span>
                 </label>

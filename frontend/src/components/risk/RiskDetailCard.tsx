@@ -42,7 +42,7 @@ export const RiskDetailCard: React.FC<RiskDetailCardProps> = ({
   const riskTheme = isHighRisk
     ? {
         container:
-          'border-rose-400/20 bg-gradient-to-br from-rose-500/[0.12] to-[#19112B]',
+          'border-rose-400/25 bg-[#19112B]',
         iconContainer: 'bg-rose-500/10',
         icon: 'text-rose-300',
         indicator: 'bg-rose-400',
@@ -52,7 +52,7 @@ export const RiskDetailCard: React.FC<RiskDetailCardProps> = ({
     : isMediumRisk
       ? {
           container:
-            'border-amber-400/20 bg-gradient-to-br from-amber-500/[0.10] to-[#19112B]',
+            'border-amber-400/25 bg-[#19112B]',
           iconContainer: 'bg-amber-500/10',
           icon: 'text-amber-300',
           indicator: 'bg-amber-400',
@@ -70,7 +70,7 @@ export const RiskDetailCard: React.FC<RiskDetailCardProps> = ({
           }
         : {
             container:
-              'border-emerald-400/20 bg-gradient-to-br from-emerald-500/[0.08] to-[#19112B]',
+              'border-emerald-400/25 bg-[#19112B]',
             iconContainer: 'bg-emerald-500/10',
             icon: 'text-emerald-300',
             indicator: 'bg-emerald-400',

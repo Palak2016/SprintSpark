@@ -1,126 +1,49 @@
-
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { IconLandingActivity, IconLandingAlertTriangle, IconLandingArrowDownRight, IconLandingArrowRight, IconLandingCalendarDays, IconLandingChallengeBlockers, IconLandingChallengePlanning, IconLandingChallengeVisibility, IconLandingChartNoAxesCombined, IconLandingCheckCircle2, IconLandingChevronDown, IconLandingCircleHelp, IconLandingClock3, IconLandingCompass, IconLandingDatabase, IconLandingDemoApproval, IconLandingExampleRecovery, IconLandingExampleRisk, IconLandingFeatureRecovery, IconLandingFolderKanban, IconLandingGauge, IconLandingHeroApproval, IconLandingHeroEvidence, IconLandingMoveUpRight, IconLandingPreviewRecovery, IconLandingPreviewRisk, IconLandingPreviewSignal, IconLandingPreviewSignalReady, IconLandingTrustAccess, IconLandingTrustApproval, IconLandingTrustData, IconLandingTrustDataQuality, IconLandingTrustDesign, IconLandingTrustPeople, IconLandingTrustSignals, IconLandingTrustValidation, IconLandingTrustWorkflows, IconLandingUsers, IconLandingWorkflowEvidence, IconLandingWorkflowRecovery, IconLandingZap } from '../icons';
-
+import {
+  AnimatePresence,
+  motion,
+  useInView,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+} from 'motion/react';
+import {
+  IconLandingActivity,
+  IconLandingArrowDownRight,
+  IconLandingArrowRight,
+  IconLandingCheckCircle2,
+  IconLandingChevronDown,
+  IconLandingExampleRecovery,
+  IconLandingMoveUpRight,
+  IconLandingPreviewRisk,
+  IconLandingTrustAccess,
+  IconLandingTrustSignals,
+  IconLandingTrustValidation,
+  IconLandingUsers,
+  IconLandingGauge,
+  IconLandingClipboardCheck,
+  IconAlertCircle,
+} from '../icons';
 import { Navbar } from '../components/common/Navbar';
 import { Footer } from '../components/common/Footer';
 import { Logo } from '../components/common/Logo';
+import { InstallAppButton } from '../components/common/InstallAppButton';
 import { useAuth } from '../context/AuthContext';
 
-type PreviewTab = 'overview' | 'tasks' | 'risk' | 'recovery' | 'leave';
+/*
+ * Motion rules for this page: things move only to show a change of state
+ * (a task getting blocked, a score moving, a plan being approved), or to
+ * bring a section in once. No blur, no looping decoration.
+ * Previews mirror real app screens: Overview, Tasks Board, Risk
+ * Intelligence, Recovery Plans and Team & Capacity.
+ */
 
-const C = {
-  bg: '#100B1D',
-  panel: '#19112B',
-  panel2: '#211638',
-  purple: '#A78BFA',
-  violet: '#8B5CF6',
-  lilac: '#E9DFFF',
-  muted: '#B7ADC9',
-  white: '#FAF8FF',
-  border: 'rgba(210,190,255,.13)',
-};
+/* ------------------------------------------------------------------ */
+/* Shared                                                              */
+/* ------------------------------------------------------------------ */
 
-const reveal = {
-  hidden: { opacity: 0, y: 35, filter: 'blur(7px)' },
-  visible: { opacity: 1, y: 0, filter: 'blur(0px)' },
-};
-
-const features = [
-  {
-    icon: IconLandingFolderKanban,
-    title: 'Intelligent workspace',
-    description: 'Manage projects, milestones, priorities, deadlines, and dependencies in one connected workspace.',
-    label: 'PROJECT VISIBILITY',
-  },
-  {
-    icon: IconLandingAlertTriangle,
-    title: 'Explainable risk intelligence',
-    description: 'Identify blockers and schedule pressure with evidence your team can inspect.',
-    label: 'EVIDENCE-BACKED ALERTS',
-  },
-  {
-    icon: IconLandingFeatureRecovery,
-    title: 'AI recovery planner',
-    description: 'Explore recovery proposals with clear reasoning, assumptions, and suggested actions.',
-    label: 'AI-ASSISTED PLANNING',
-  },
-  {
-    icon: IconLandingCalendarDays,
-    title: 'Leave-aware capacity',
-    description: 'Compare workload with approved leave to uncover capacity conflicts before delivery suffers.',
-    label: 'TEAM AVAILABILITY',
-  },
-  {
-    icon: IconLandingClock3,
-    title: 'Progress and work logs',
-    description: 'Keep task updates, blockers, work logs, and progress visible throughout execution.',
-    label: 'LIVE WORK CONTEXT',
-  },
-  {
-    icon: IconLandingActivity,
-    title: 'Decision audit trail',
-    description: 'Track approvals and project changes so important actions remain traceable.',
-    label: 'ACCOUNTABILITY',
-  },
-  {
-    icon: IconLandingUsers,
-    title: 'Role-based workspaces',
-    description: 'Give managers project oversight while employees focus on their own tasks.',
-    label: 'ROLE-AWARE ACCESS',
-  },
-  {
-    icon: IconLandingCompass,
-    title: 'Guided decision-making',
-    description: 'Explore solutions with AI while keeping consequential decisions under human control.',
-    label: 'HUMAN IN THE LOOP',
-  },
-];
-
-const workflow = [
-  { icon: IconLandingDatabase, title: 'Capture project reality', description: 'Collect tasks, dependencies, progress, blockers, and team availability.' },
-  { icon: IconLandingChartNoAxesCombined, title: 'Evaluate delivery risk', description: 'Identify schedule pressure and potential capacity conflicts.' },
-  { icon: IconLandingWorkflowEvidence, title: 'Understand the evidence', description: 'Inspect the project data behind every important risk signal.' },
-  { icon: IconLandingWorkflowRecovery, title: 'Explore recovery options', description: 'Generate possible interventions and explain their trade-offs.' },
-  { icon: IconLandingCheckCircle2, title: 'Review and approve', description: 'Let authorized managers review changes before they are applied.' },
-];
-
-const faqs = [
-  {
-    question: 'What is WorkPilot AI?',
-    answer: 'WorkPilot AI connects project progress, task dependencies, blockers, deadlines, and team availability to help teams make better delivery decisions.',
-  },
-  {
-    question: 'How does project risk detection work?',
-    answer: 'Risk checks evaluate structured project information such as active blockers, task dependencies, schedule slack, remaining effort, and approved leave. Alerts should explain their supporting evidence.',
-  },
-  {
-    question: 'What does the AI recovery planner do?',
-    answer: 'It suggests possible responses to delivery risks, explains its reasoning, and presents options for a manager to review before consequential changes are made.',
-  },
-  {
-    question: 'Can AI change a task without permission?',
-    answer: 'The intended workflow requires human approval for consequential changes. This must be enforced by backend authorization and validation, not just the frontend.',
-  },
-  {
-    question: 'Does leave affect project planning?',
-    answer: 'Approved leave can be considered when assessing team availability and task allocations, helping managers identify scheduling conflicts.',
-  },
-  {
-    question: 'Who can access project information?',
-    answer: 'Access should be controlled through server-side authentication and role-based permissions so users can only access authorized projects and actions.',
-  },
-];
-
-const tabs: { id: PreviewTab; label: string }[] = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'tasks', label: 'Task board' },
-  { id: 'risk', label: 'Risk signals' },
-  { id: 'recovery', label: 'AI recovery' },
-  { id: 'leave', label: 'Team capacity' },
-];
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 function Reveal({
   children,
@@ -132,30 +55,16 @@ function Reveal({
   className?: string;
 }) {
   const reduceMotion = useReducedMotion();
-
   return (
     <motion.div
-      initial={reduceMotion ? false : 'hidden'}
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.15 }}
-      variants={reveal}
-      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
+      initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.5, delay, ease: EASE }}
       className={className}
     >
       {children}
     </motion.div>
-  );
-}
-
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-violet-300/20 bg-violet-300/[0.08] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.2em] text-violet-200 sm:text-xs">
-      <span className="relative flex h-2 w-2">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-violet-400 opacity-60" />
-        <span className="relative inline-flex h-2 w-2 rounded-full bg-violet-300" />
-      </span>
-      {children}
-    </span>
   );
 }
 
@@ -163,694 +72,1002 @@ function SectionHeading({
   eyebrow,
   title,
   description,
-  centered = false,
 }: {
   eyebrow: string;
   title: string;
-  description: string;
-  centered?: boolean;
+  description?: string;
 }) {
   return (
-    <Reveal className={`mb-12 max-w-3xl ${centered ? 'mx-auto text-center' : ''}`}>
-      <p className="text-xs font-bold uppercase tracking-[.22em] text-violet-300">
-        {eyebrow}
-      </p>
-      <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] text-white sm:text-4xl lg:text-5xl">
+    <Reveal className="max-w-2xl">
+      <p className="font-mono text-xs font-medium text-[var(--ui-accent)]">{eyebrow}</p>
+      <h2 className="mt-2 text-2xl font-medium leading-[1.15] tracking-[-0.02em] text-[var(--ui-text)] sm:text-[2rem]">
         {title}
       </h2>
-      <p className="mt-5 text-base leading-8 text-[#B7ADC9] sm:text-lg">
-        {description}
-      </p>
+      {description && (
+        <p className="mt-3 text-sm leading-6 text-[var(--ui-muted)] sm:text-base sm:leading-7">{description}</p>
+      )}
     </Reveal>
   );
 }
 
-function GlowOrb({
-  className = '',
-  duration = 12,
-}: {
-  className?: string;
-  duration?: number;
-}) {
-  const reduceMotion = useReducedMotion();
+/** Counts towards a number so changes read as movement, not a swap */
+function useTweenedNumber(target: number, disabled: boolean | null, duration = 650) {
+  const [value, setValue] = useState(target);
+  const current = useRef(target);
 
+  useEffect(() => {
+    if (disabled) {
+      current.current = target;
+      setValue(target);
+      return;
+    }
+    const from = current.current;
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      const next = Math.round(from + (target - from) * (1 - Math.pow(1 - p, 3)));
+      current.current = next;
+      setValue(next);
+      if (p < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [target, disabled, duration]);
+
+  return value;
+}
+
+
+/** Runs a phase loop while the element is on screen and not hovered */
+function usePhaseLoop(count: number, durations: number[]) {
+  const reduceMotion = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: 0.25 });
+  const [phase, setPhase] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [manual, setManual] = useState(false);
+  const running = !reduceMotion && inView && !paused && !manual;
+  const durationsRef = useRef(durations);
+  durationsRef.current = durations;
+
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setTimeout(
+      () => setPhase((p) => (p + 1) % count),
+      durationsRef.current[phase] ?? 4000,
+    );
+    return () => window.clearTimeout(id);
+  }, [running, phase, count]);
+
+  return {
+    ref,
+    phase,
+    running,
+    setPhase: (p: number) => {
+      setManual(true);
+      setPhase(p);
+    },
+    hoverProps: {
+      onMouseEnter: () => setPaused(true),
+      onMouseLeave: () => setPaused(false),
+    },
+  };
+}
+
+
+
+/* ------------------------------------------------------------------ */
+/* Hero: project card playing one blocker through to recovery          */
+/* ------------------------------------------------------------------ */
+
+type HeroTone = 'success' | 'danger' | 'warning' | 'accent';
+
+const toneText: Record<HeroTone, string> = {
+  success: 'text-[var(--ui-success)]',
+  danger: 'text-[var(--ui-danger)]',
+  warning: 'text-[var(--ui-warning)]',
+  accent: 'text-[var(--ui-accent-ink)]',
+};
+const toneBg: Record<HeroTone, string> = {
+  success: 'bg-[var(--ui-success-bg)]',
+  danger: 'bg-[var(--ui-danger-bg)]',
+  warning: 'bg-[var(--ui-warning-bg)]',
+  accent: 'bg-[var(--ui-accent-soft)]',
+};
+const toneDot: Record<HeroTone, string> = {
+  success: 'bg-[var(--ui-success)]',
+  danger: 'bg-[var(--ui-danger)]',
+  warning: 'bg-[var(--ui-warning)]',
+  accent: 'bg-[var(--ui-accent)]',
+};
+
+const heroPhases: {
+  pill: string;
+  pillTone: HeroTone;
+  completion: number;
+  open: number;
+  blockers: number;
+  alert: { tone: HeroTone; title: string; text: string };
+  badge: string;
+  proposal: string;
+  footer: string;
+  insight: string;
+}[] = [
+  {
+    pill: 'On track',
+    pillTone: 'success',
+    completion: 62,
+    open: 6,
+    blockers: 0,
+    alert: { tone: 'success', title: 'Delivery on schedule', text: 'All tasks are reporting progress against plan.' },
+    badge: 'Idle',
+    proposal: 'No recovery needed. WorkPilot keeps checking daily updates for new risk.',
+    footer: 'Nothing to review',
+    insight: 'No blockers reported',
+  },
+  {
+    pill: 'High risk',
+    pillTone: 'danger',
+    completion: 64,
+    open: 5,
+    blockers: 1,
+    alert: { tone: 'danger', title: 'Delivery risk detected', text: 'A blocked prerequisite may delay a critical downstream task.' },
+    badge: 'Drafting',
+    proposal: 'Comparing team capacity, dependencies and milestone dates…',
+    footer: 'Risk score 14 → 58',
+    insight: 'Blocker identified',
+  },
+  {
+    pill: 'High risk',
+    pillTone: 'danger',
+    completion: 64,
+    open: 5,
+    blockers: 1,
+    alert: { tone: 'danger', title: 'Delivery risk detected', text: 'A blocked prerequisite may delay a critical downstream task.' },
+    badge: 'Draft',
+    proposal: 'Resolve the upstream blocker, assess available capacity, and review milestone impact.',
+    footer: 'Manager approval required',
+    insight: '3 recovery actions ready',
+  },
+  {
+    pill: 'Recovering',
+    pillTone: 'warning',
+    completion: 68,
+    open: 5,
+    blockers: 1,
+    alert: { tone: 'accent', title: 'Recovery plan applied', text: 'TASK-5 reassigned to Elena · TASK-4 due date moved to 20 Dec.' },
+    badge: 'Approved',
+    proposal: 'Resolve the upstream blocker, assess available capacity, and review milestone impact.',
+    footer: 'Approved by Ava Patel',
+    insight: 'Risk down to 34/100',
+  },
+];
+
+function SparkMark({ className = '' }: { className?: string }) {
   return (
-    <motion.div
-      aria-hidden="true"
-      animate={reduceMotion ? undefined : {
-        x: [0, 18, -10, 0],
-        y: [0, -22, 12, 0],
-        scale: [1, 1.08, 0.95, 1],
-      }}
-      transition={{ duration, repeat: Infinity, ease: 'easeInOut' }}
-      className={`pointer-events-none absolute rounded-full blur-[85px] ${className}`}
-    />
+    <svg viewBox="0 0 16 16" className={className} fill="currentColor" aria-hidden="true">
+      <path d="M8 1.5 9.3 6.7 14.5 8 9.3 9.3 8 14.5 6.7 9.3 1.5 8 6.7 6.7Z" />
+      <path d="M13 1.5 13.5 3.5 15.5 4 13.5 4.5 13 6.5 12.5 4.5 10.5 4 12.5 3.5Z" opacity=".6" />
+    </svg>
   );
 }
 
-function FloatingCard({
-  children,
-  className = '',
-  delay = 0,
+function MetricCard({
+  label,
+  value,
+  pad = 2,
+  suffix = '',
+  fill,
+  barTone,
+  delay,
 }: {
-  children: React.ReactNode;
-  className?: string;
-  delay?: number;
+  label: string;
+  value: number;
+  pad?: number;
+  suffix?: string;
+  fill: number;
+  barTone: string;
+  delay: number;
 }) {
   const reduceMotion = useReducedMotion();
-
+  const shown = useTweenedNumber(value, reduceMotion);
   return (
     <motion.div
-      initial={reduceMotion ? false : { opacity: 0, y: 18, scale: 0.96 }}
-      animate={{
-        opacity: 1,
-        y: 0,
-        scale: 1,
-      }}
-      transition={{ duration: 0.65, delay, ease: 'easeOut' }}
-      className={className}
+      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay, ease: EASE }}
+      className="rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface-raised)] p-3 sm:p-4"
     >
-      <motion.div
-        animate={reduceMotion ? undefined : { y: [0, -7, 0] }}
-        transition={{
-          duration: 5 + delay,
-          repeat: Infinity,
-          ease: 'easeInOut',
-          delay,
-        }}
-      >
-        {children}
-      </motion.div>
+      <p className="truncate text-[9px] font-medium uppercase tracking-[0.06em] text-[var(--ui-muted)] sm:text-[10px]">{label}</p>
+      <p className="mt-1.5 text-2xl font-medium tabular-nums tracking-[-0.02em] text-[var(--ui-text)] sm:text-[1.75rem]">
+        {suffix ? shown : String(shown).padStart(pad, '0')}
+        {suffix}
+      </p>
+      <div className="mt-2 h-1 w-3/4 overflow-hidden rounded-full bg-[var(--ui-surface-sunken)]">
+        <motion.div
+          className={`h-full w-full origin-left rounded-full ${barTone}`}
+          initial={reduceMotion ? false : { scaleX: 0 }}
+          animate={{ scaleX: fill }}
+          transition={{ duration: 0.6, ease: EASE }}
+        />
+      </div>
     </motion.div>
   );
 }
 
-function DashboardMockup() {
+function FloatingChip({
+  icon,
+  title,
+  text,
+  className,
+  delay,
+  drift,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  text: string;
+  className: string;
+  delay: number;
+  drift: number;
+}) {
   const reduceMotion = useReducedMotion();
+  return (
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
+      animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: [0, drift, 0], scale: 1 }}
+      transition={{
+        opacity: { duration: 0.4, delay },
+        scale: { duration: 0.4, delay, ease: EASE },
+        y: { duration: 6, delay: delay + 0.4, repeat: Infinity, ease: 'easeInOut' },
+      }}
+      className={`absolute z-10 hidden items-center gap-2.5 rounded-xl border border-[var(--ui-border-strong)] bg-[var(--ui-surface)] py-2.5 pl-3 pr-4 shadow-[var(--shadow-popover)] sm:flex ${className}`}
+    >
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--ui-surface-raised)] text-[var(--ui-muted)]">
+        {icon}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-xs font-medium text-[var(--ui-text)]">{title}</span>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={text}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.2 }}
+            className="block whitespace-nowrap text-[11px] text-[var(--ui-muted)]"
+          >
+            {text}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+    </motion.div>
+  );
+}
 
-  const metrics = [
-    { label: 'Completion', value: '68%', width: '68%', color: 'bg-violet-400' },
-    { label: 'Open tasks', value: '05', width: '54%', color: 'bg-sky-300' },
-    { label: 'Blockers', value: '01', width: '22%', color: 'bg-rose-400' },
-  ];
+function DeliveryRoomDemo() {
+  const reduceMotion = useReducedMotion();
+  const { ref, phase, setPhase, hoverProps } = usePhaseLoop(heroPhases.length, [3200, 3400, 3200, 3800]);
+  const state = heroPhases[phase];
 
   return (
-    <div className="relative mx-auto w-full max-w-2xl">
-      <GlowOrb className="-inset-8 bg-violet-600/30" duration={9} />
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.55, delay: 0.15, ease: EASE }}
+      className="relative mx-auto w-full min-w-0 max-w-[560px] sm:px-6"
+    >
+      <FloatingChip
+        icon={<SparkMark className="h-3.5 w-3.5" />}
+        title="AI insight"
+        text={state.insight}
+        className="-left-1 top-14 xl:-left-8"
+        delay={0.6}
+        drift={-5}
+      />
+      <FloatingChip
+        icon={<IconLandingGauge className="h-3.5 w-3.5" strokeWidth={1.75} />}
+        title="Project health"
+        text={phase === 0 ? 'Monitoring signals' : phase === 3 ? 'Recovering' : 'Needs attention'}
+        className="-right-1 bottom-24 xl:-right-6"
+        delay={0.8}
+        drift={5}
+      />
 
-      <motion.div
-        initial={reduceMotion ? false : { opacity: 0, y: 45, rotateX: 8, scale: 0.94 }}
-        animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-        transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        whileHover={reduceMotion ? undefined : { rotateX: 1, rotateY: -1, scale: 1.01 }}
-        style={{ transformPerspective: 1200 }}
-        className="relative rounded-2xl border border-violet-200/20 bg-[#1A132B]/95 p-1 shadow-[0_30px_100px_rgba(107,56,220,.23)] sm:rounded-3xl sm:p-2"
+      {/* Outer frame */}
+      <div
+        ref={ref}
+        {...hoverProps}
+        className="rounded-[22px] border border-[var(--ui-border)] bg-[var(--ui-canvas)] p-1.5 shadow-[var(--shadow-card)] sm:p-2"
       >
-        <div className="overflow-hidden rounded-xl border border-white/[0.06] bg-[#130E21] sm:rounded-2xl">
-          <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-4 sm:px-5">
-            <div className="flex items-center gap-3">
-              <div>
-                <Logo size="md" onDarkBackground />
-                <p className="mt-1 text-[10px] text-[#9287A8]">Project intelligence</p>
-              </div>
+        <div className="overflow-hidden rounded-2xl border border-[var(--ui-border-strong)] bg-[var(--ui-surface)]">
+          {/* Header */}
+          <div className="flex items-center justify-between gap-3 border-b border-[var(--ui-border)] px-4 py-4 sm:px-5">
+            <div className="min-w-0">
+              <Logo size="md" />
+              <p className="mt-1 pl-[42px] text-[11px] text-[var(--ui-subtle)]">Project intelligence</p>
             </div>
-            <div className="flex items-center gap-2 rounded-full border border-rose-300/20 bg-rose-300/[0.08] px-2.5 py-1.5 text-[10px] font-bold text-rose-200">
+            <AnimatePresence mode="wait" initial={false}>
               <motion.span
-                animate={reduceMotion ? undefined : { opacity: [1, 0.35, 1] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="h-1.5 w-1.5 rounded-full bg-rose-300"
-              />
-              HIGH RISK
-            </div>
+                key={state.pill}
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.25, ease: EASE }}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.04em] ${toneBg[state.pillTone]} ${toneText[state.pillTone]}`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${toneDot[state.pillTone]}`} />
+                {state.pill}
+              </motion.span>
+            </AnimatePresence>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 p-3 sm:gap-3 sm:p-5">
-            {metrics.map((item, index) => (
-              <motion.div
-                key={item.label}
-                initial={reduceMotion ? false : { opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.7 + index * 0.12 }}
-                className="rounded-xl border border-white/[0.08] bg-white/[0.035] p-3 sm:p-4"
-              >
-                <p className="text-[9px] font-bold uppercase tracking-wider text-[#9287A8] sm:text-[10px]">
-                  {item.label}
-                </p>
-                <p className="mt-2 text-xl font-semibold text-white sm:text-3xl">{item.value}</p>
-                <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/10">
+          <div className="space-y-3 p-3 sm:space-y-4 sm:p-5">
+            {/* Metrics */}
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+              <MetricCard label="Completion" value={state.completion} suffix="%" fill={state.completion / 100} barTone="bg-[var(--ui-border-strong)]" delay={0.25} />
+              <MetricCard label="Open tasks" value={state.open} fill={state.open / 10} barTone="bg-[var(--ui-accent)]" delay={0.32} />
+              <MetricCard
+                label="Blockers"
+                value={state.blockers}
+                fill={state.blockers ? 0.5 : 0.04}
+                barTone="bg-[var(--ui-danger)]"
+                delay={0.39}
+              />
+            </div>
+
+            {/* Alert */}
+            <motion.div
+              layout={!reduceMotion}
+              className={`rounded-xl border px-3.5 py-3 transition-colors duration-500 sm:px-4 sm:py-3.5 ${toneBg[state.alert.tone]} ${
+                state.alert.tone === 'danger' ? 'border-[var(--ui-danger-border)]' : 'border-[var(--ui-border)]'
+              }`}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={state.alert.title}
+                  initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+                  transition={{ duration: 0.25, ease: EASE }}
+                  className="flex items-start gap-3"
+                >
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--ui-surface)] ${toneText[state.alert.tone]}`}
+                  >
+                    {state.alert.tone === 'danger' ? (
+                      <IconAlertCircle className="h-4 w-4" strokeWidth={1.75} />
+                    ) : (
+                      <IconLandingCheckCircle2 className="h-4 w-4" strokeWidth={1.75} />
+                    )}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-[var(--ui-text)]">{state.alert.title}</p>
+                    <p className="mt-0.5 text-xs leading-5 text-[var(--ui-muted)]">{state.alert.text}</p>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </motion.div>
+
+            {/* Recovery proposal */}
+            <div className="relative rounded-xl border border-[var(--ui-border)] px-3.5 py-3.5 sm:px-4 sm:py-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <IconLandingClipboardCheck className="h-4 w-4 text-[var(--ui-muted)]" strokeWidth={1.75} />
+                  <p className="text-sm font-medium text-[var(--ui-text)]">AI recovery proposal</p>
+                </div>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={state.badge}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.2 }}
+                    className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] ${
+                      state.badge === 'Approved'
+                        ? 'border-[var(--ui-success-border)] text-[var(--ui-success)]'
+                        : 'border-[var(--ui-border-strong)] text-[var(--ui-muted)]'
+                    }`}
+                  >
+                    {state.badge}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.p
+                  key={state.proposal}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="mt-2 min-h-[40px] text-xs leading-5 text-[var(--ui-muted)]"
+                >
+                  {state.proposal}
+                </motion.p>
+              </AnimatePresence>
+              {phase === 1 && !reduceMotion && (
+                <div className="mt-1 h-0.5 overflow-hidden rounded-full bg-[var(--ui-surface-sunken)]">
                   <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: item.width }}
-                    transition={{ duration: 1.3, delay: 0.9 + index * 0.15 }}
-                    className={`h-full rounded-full ${item.color}`}
+                    className="h-full w-1/3 rounded-full bg-[var(--ui-accent)]"
+                    initial={{ x: '-100%' }}
+                    animate={{ x: '300%' }}
+                    transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
                   />
                 </div>
-              </motion.div>
-            ))}
-          </div>
-
-          <div className="px-3 sm:px-5">
-            <div className="rounded-xl border border-rose-300/15 bg-rose-400/[0.055] p-4">
-              <div className="flex items-start gap-3">
-                <motion.div
-                  animate={reduceMotion ? undefined : { rotate: [0, -7, 7, 0] }}
-                  transition={{ duration: 2.8, repeat: Infinity }}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-rose-400/10"
+              )}
+              <div className="mt-3 flex items-center justify-between gap-3 border-t border-[var(--ui-border)] pt-3">
+                <p className="text-[11px] text-[var(--ui-muted)]">{state.footer}</p>
+                <motion.span
+                  animate={phase === 2 && !reduceMotion ? { scale: [1, 1, 0.94, 1] } : { scale: 1 }}
+                  transition={{ duration: 0.35, delay: phase === 2 ? 1.9 : 0, times: [0, 0.3, 0.6, 1] }}
+                  className={`inline-flex h-8 shrink-0 items-center rounded-lg px-3 text-xs font-medium transition-colors duration-300 ${
+                    phase === 2
+                      ? 'bg-[var(--ui-accent-strong)] text-[var(--ui-accent-fg)]'
+                      : phase === 3
+                        ? 'bg-[var(--ui-success-bg)] text-[var(--ui-success)]'
+                        : 'bg-[var(--ui-surface-raised)] text-[var(--ui-subtle)]'
+                  }`}
                 >
-                  <IconLandingPreviewRisk className="h-4 w-4 text-rose-300" />
-                </motion.div>
-                <div>
-                  <p className="text-sm font-semibold text-rose-100">Delivery risk detected</p>
-                  <p className="mt-1 text-xs leading-5 text-[#B7ADC9]">
-                    A blocked prerequisite may delay a critical downstream task.
-                  </p>
-                </div>
+                  {phase === 3 ? 'Approved' : 'Review proposal'}
+                </motion.span>
               </div>
+
+              {/* Cursor that walks to the button and clicks */}
+              <AnimatePresence>
+                {phase === 2 && !reduceMotion && (
+                  <motion.svg
+                    key="cursor"
+                    viewBox="0 0 16 20"
+                    className="pointer-events-none absolute h-5 w-4 drop-shadow-sm"
+                    style={{ right: 36, bottom: 10 }}
+                    initial={{ opacity: 0, x: -140, y: -40 }}
+                    animate={{ opacity: 1, x: 0, y: 0, scale: [1, 1, 0.85, 1] }}
+                    exit={{ opacity: 0 }}
+                    transition={{
+                      opacity: { duration: 0.2, delay: 0.6 },
+                      x: { duration: 1.1, delay: 0.6, ease: EASE },
+                      y: { duration: 1.1, delay: 0.6, ease: EASE },
+                      scale: { duration: 0.35, delay: 1.9, times: [0, 0.3, 0.6, 1] },
+                    }}
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M1 1 L1 16 L5 12 L8 19 L10.5 18 L7.5 11 L13 11 Z"
+                      fill="var(--ui-text)"
+                      stroke="var(--ui-surface)"
+                      strokeWidth="1.2"
+                      strokeLinejoin="round"
+                    />
+                  </motion.svg>
+                )}
+              </AnimatePresence>
             </div>
           </div>
 
-          <div className="p-3 sm:p-5">
-            <div className="relative overflow-hidden rounded-xl border border-violet-300/20 bg-gradient-to-br from-violet-500/[0.14] to-indigo-500/[0.04] p-4 sm:p-5">
-              <motion.div
-                aria-hidden="true"
-                animate={reduceMotion ? undefined : { x: ['-100%', '200%'] }}
-                transition={{ duration: 5, repeat: Infinity, repeatDelay: 2, ease: 'linear' }}
-                className="pointer-events-none absolute inset-y-0 w-1/3 skew-x-[-25deg] bg-gradient-to-r from-transparent via-white/[0.045] to-transparent"
-              />
-              <div className="relative flex items-center gap-2">
-                <motion.div
-                  animate={reduceMotion ? undefined : { rotate: 360 }}
-                  transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
-                >
-                  <IconLandingPreviewRecovery className="h-5 w-5 text-violet-300" />
-                </motion.div>
-                <p className="text-sm font-semibold text-white">AI recovery proposal</p>
-                <span className="ml-auto rounded-full border border-violet-300/20 px-2 py-1 text-[9px] text-violet-200">DRAFT</span>
-              </div>
-              <p className="relative mt-3 text-xs leading-6 text-[#B7ADC9]">
-                Resolve the upstream blocker, assess available capacity, and review milestone impact.
-              </p>
-              <div className="relative mt-4 flex flex-col justify-between gap-3 border-t border-white/[0.08] pt-4 sm:flex-row sm:items-center">
-                <span className="text-[10px] text-[#9287A8]">Manager approval required</span>
-                <Link
-                  to="/login"
-                  className="group inline-flex items-center justify-center gap-2 rounded-lg bg-[#E9DFFF] px-3 py-2 text-xs font-bold text-[#211638] transition hover:bg-white"
-                >
-                  Review proposal <IconLandingArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </div>
-            </div>
-          </div>
-          <div className="border-t border-white/[0.07] px-4 py-3 text-center text-[10px] text-[#756987]">
+          <p className="border-t border-[var(--ui-border)] px-4 py-3 text-center text-[11px] text-[var(--ui-subtle)]">
             Illustrative sample data · Not live project metrics
-          </div>
+          </p>
         </div>
-      </motion.div>
+      </div>
 
-      <FloatingCard
-        delay={0.8}
-        className="absolute -left-4 top-16 hidden sm:block lg:-left-12"
-      >
-        <div className="rounded-xl border border-violet-200/20 bg-[#211638]/95 p-3 shadow-xl shadow-black/30 backdrop-blur-xl">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-400/15">
-              <IconLandingPreviewSignal className="h-4 w-4 text-violet-300" />
-            </span>
-            <div>
-              <p className="text-[10px] font-semibold text-white">AI insight</p>
-              <p className="text-[9px] text-[#B7ADC9]">Blocker identified</p>
-            </div>
-            <IconLandingPreviewSignalReady className="h-3.5 w-3.5 text-emerald-300" />
-          </div>
-        </div>
-      </FloatingCard>
+      {/* Step picker */}
+      <div className="mt-3 flex justify-center gap-1.5" role="tablist" aria-label="Demo steps">
+        {['On track', 'Blocker found', 'Plan drafted', 'Approved'].map((label, i) => (
+          <button
+            key={label}
+            type="button"
+            role="tab"
+            aria-selected={phase === i}
+            aria-label={label}
+            title={label}
+            onClick={() => setPhase(i)}
+            className="flex h-6 items-center px-0.5 focus-visible:outline-2 focus-visible:outline-[var(--ui-accent)]"
+          >
+            <span
+              className={`block h-1.5 rounded-full transition-all duration-300 ${
+                phase === i ? 'w-5 bg-[var(--ui-accent)]' : 'w-1.5 bg-[var(--ui-border-strong)] hover:bg-[var(--ui-subtle)]'
+              }`}
+            />
+          </button>
+        ))}
+      </div>
+    </motion.div>
+  );
+}
 
-      <FloatingCard delay={1.1} className="absolute -right-2 bottom-14 hidden sm:block lg:-right-8">
-        <div className="rounded-xl border border-violet-200/20 bg-[#211638]/95 p-3 shadow-xl shadow-black/30 backdrop-blur-xl">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-400/10">
-              <IconLandingGauge className="h-4 w-4 text-emerald-300" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-white">Project health</p>
-              <p className="text-[10px] text-emerald-300">Monitoring signals</p>
-            </div>
-          </div>
-        </div>
-      </FloatingCard>
+/* ------------------------------------------------------------------ */
+/* Challenge: one small diagram per problem                            */
+/* ------------------------------------------------------------------ */
+
+function ScatteredDiagram({ play }: { play: boolean }) {
+  const offsets = [28, -18, 40];
+  return (
+    <div className="flex h-12 flex-col justify-center gap-1.5" aria-hidden="true">
+      {offsets.map((x, i) => (
+        <motion.span
+          key={i}
+          className="block h-1.5 rounded-full bg-[var(--ui-border-strong)]"
+          style={{ width: 64 - i * 10 }}
+          initial={{ x, opacity: 0.5 }}
+          animate={play ? { x: 0, opacity: 1, backgroundColor: 'var(--ui-accent)' } : { x, opacity: 0.5 }}
+          transition={{ duration: 0.7, delay: 0.3 + i * 0.12, ease: EASE }}
+        />
+      ))}
     </div>
   );
 }
 
+function RiskDiagram({ play }: { play: boolean }) {
+  return (
+    <div className="relative flex h-12 items-center" aria-hidden="true">
+      <span className="block h-1.5 w-full rounded-full bg-[var(--ui-surface-sunken)]" />
+      <motion.span
+        className="absolute left-0 h-1.5 rounded-full"
+        initial={{ width: '0%', backgroundColor: 'var(--ui-accent)' }}
+        animate={play ? { width: '86%', backgroundColor: ['var(--ui-accent)', 'var(--ui-accent)', 'var(--ui-danger)'] } : { width: '0%' }}
+        transition={{ duration: 1.4, delay: 0.3, ease: 'easeInOut', backgroundColor: { duration: 1.4, delay: 0.3, times: [0, 0.75, 0.85] } }}
+      />
+      <span className="absolute left-[66%] top-2 h-8 w-px bg-[var(--ui-text)] opacity-40" />
+      <span className="absolute left-[66%] top-0 -translate-x-1/2 font-mono text-[9px] text-[var(--ui-subtle)]">due</span>
+    </div>
+  );
+}
+
+function RebalanceDiagram({ play }: { play: boolean }) {
+  return (
+    <div className="flex h-12 flex-col justify-center gap-2" aria-hidden="true">
+      {[
+        ['MC', '92%', '62%'],
+        ['ER', '34%', '58%'],
+      ].map(([who, from, to], i) => (
+        <div key={who} className="flex items-center gap-2">
+          <span className="w-4 font-mono text-[9px] text-[var(--ui-subtle)]">{who}</span>
+          <span className="relative h-1.5 flex-1 rounded-full bg-[var(--ui-surface-sunken)]">
+            <motion.span
+              className="absolute inset-y-0 left-0 rounded-full"
+              initial={{ width: from, backgroundColor: i === 0 ? 'var(--ui-danger)' : 'var(--ui-accent)' }}
+              animate={play ? { width: to, backgroundColor: 'var(--ui-accent)' } : { width: from }}
+              transition={{ duration: 0.9, delay: 0.5, ease: EASE }}
+            />
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const challenges = [
+  {
+    number: '01',
+    title: 'Scattered updates',
+    text: 'Bring progress, blockers and ownership into one view.',
+    Diagram: ScatteredDiagram,
+  },
+  {
+    number: '02',
+    title: 'Hidden delivery risk',
+    text: 'See schedule pressure and dependencies before they slip.',
+    Diagram: RiskDiagram,
+  },
+  {
+    number: '03',
+    title: 'Slow recovery',
+    text: 'Compare practical next steps with team capacity.',
+    Diagram: RebalanceDiagram,
+  },
+];
+
+function ChallengeItem({ item, index }: { item: (typeof challenges)[number]; index: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const { Diagram } = item;
+  return (
+    <Reveal delay={index * 0.08} className="w-[78%] shrink-0 snap-start sm:w-auto">
+      <div ref={ref} className="border-t border-[var(--ui-border-strong)] pt-4">
+        <Diagram play={inView || !!reduceMotion} />
+        <p className="mt-4 font-mono text-[10px] text-[var(--ui-subtle)]">{item.number}</p>
+        <h3 className="mt-1 text-sm font-medium text-[var(--ui-text)]">{item.title}</h3>
+        <p className="mt-1.5 text-sm leading-6 text-[var(--ui-muted)]">{item.text}</p>
+      </div>
+    </Reveal>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Workflow: a line that draws through four app pages                  */
+/* ------------------------------------------------------------------ */
+
+const workflowSteps = [
+  { page: 'Daily Updates', title: 'Capture updates', text: 'Tasks, blockers and availability.' },
+  { page: 'Risk Intelligence', title: 'Surface risks', text: 'Signals with evidence to inspect.' },
+  { page: 'Recovery Plans', title: 'Explore options', text: 'Review trade-offs and impact.' },
+  { page: 'Activity History', title: 'Approve changes', text: 'Managers stay in control.' },
+];
+
+function WorkflowLine() {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const inView = useInView(ref, { once: true, amount: 0.3 });
+  const play = inView || !!reduceMotion;
+  const STEP = 0.35;
+
+  return (
+    <div ref={ref} className="relative mt-8">
+      {/* Track: horizontal on large screens, vertical on phones */}
+      <span className="absolute left-[5px] top-1.5 h-[calc(100%-12px)] w-px bg-[var(--ui-border)] lg:left-0 lg:top-[5px] lg:h-px lg:w-full" />
+      <motion.span
+        className="absolute left-[5px] top-1.5 hidden h-px w-full origin-left bg-[var(--ui-accent)] lg:top-[5px] lg:left-0 lg:block"
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: play ? 1 : 0 }}
+        transition={{ duration: STEP * 4, ease: 'linear', delay: 0.2 }}
+      />
+      <motion.span
+        className="absolute left-[5px] top-1.5 h-[calc(100%-12px)] w-px origin-top bg-[var(--ui-accent)] lg:hidden"
+        initial={{ scaleY: 0 }}
+        animate={{ scaleY: play ? 1 : 0 }}
+        transition={{ duration: STEP * 4, ease: 'linear', delay: 0.2 }}
+      />
+
+      <ol className="relative grid gap-6 lg:grid-cols-4 lg:gap-8">
+        {workflowSteps.map((step, i) => (
+          <li key={step.title} className="flex gap-4 lg:block">
+            <motion.span
+              className="relative mt-0.5 block h-[11px] w-[11px] shrink-0 rounded-full border-2 border-[var(--ui-border-strong)] bg-[var(--ui-canvas)]"
+              animate={play ? { borderColor: 'var(--ui-accent)', backgroundColor: 'var(--ui-accent)' } : {}}
+              transition={{ duration: 0.2, delay: 0.2 + STEP * i }}
+            />
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+              animate={play ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.4, delay: 0.25 + STEP * i, ease: EASE }}
+              className="lg:mt-4"
+            >
+              <p className="font-mono text-[10px] text-[var(--ui-subtle)]">{step.page}</p>
+              <h3 className="mt-1 text-sm font-medium text-[var(--ui-text)]">{step.title}</h3>
+              <p className="mt-1 text-sm leading-6 text-[var(--ui-muted)]">{step.text}</p>
+            </motion.div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Capabilities: a list that drives a live preview                     */
+/* ------------------------------------------------------------------ */
+
+const capabilities = [
+  {
+    icon: IconLandingActivity,
+    title: 'Project workspace',
+    text: 'Tasks, milestones and ownership.',
+    page: 'Tasks Board',
+  },
+  {
+    icon: IconLandingPreviewRisk,
+    title: 'Risk signals',
+    text: 'Blockers, dependencies and schedule.',
+    page: 'Risk Intelligence',
+  },
+  {
+    icon: IconLandingExampleRecovery,
+    title: 'Recovery planning',
+    text: 'Suggested actions with clear impact.',
+    page: 'Recovery Plans',
+  },
+  {
+    icon: IconLandingUsers,
+    title: 'Team capacity',
+    text: 'Availability and leave-aware planning.',
+    page: 'Team & Capacity',
+  },
+];
+
+/* Capabilities: tiles sweep in, and scrolling moves the highlight */
+
+const capabilityDetails = [
+  ['Tasks, owners and due dates on one board', 'Dependencies link work that blocks other work', 'Daily updates move progress forward'],
+  ['Five weighted factors, scored out of 100', 'Every rule names the tasks behind it', 'Missing data is flagged, never guessed'],
+  ['Reassign, reschedule or escalate a blocker', 'Current and proposed schedule side by side', 'Nothing changes until a manager approves'],
+  ['Approved leave reduces available hours', 'Overloaded people are easy to spot', 'Leave conflicts feed the risk score'],
+];
+
+function useIsWide() {
+  const [wide, setWide] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1280px)').matches : false,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1280px)');
+    const onChange = () => setWide(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return wide;
+}
+
+function CapabilityTile({
+  index,
+  active,
+  onActivate,
+}: {
+  index: number;
+  active: boolean;
+  onActivate: (i: number) => void;
+}) {
+  const reduceMotion = useReducedMotion();
+  const cap = capabilities[index];
+  const Icon = cap.icon;
+
+  return (
+    <motion.button
+      type="button"
+      onClick={() => onActivate(index)}
+      aria-pressed={active}
+      initial={reduceMotion ? false : { opacity: 0, x: index % 2 === 0 ? -48 : 48, y: 24, rotate: index % 2 === 0 ? -2 : 2 }}
+      whileInView={{ opacity: 1, x: 0, y: 0, rotate: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ type: 'spring', stiffness: 90, damping: 16, mass: 0.8, delay: index * 0.09 }}
+      className="group relative block w-full pt-5 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ui-accent)]"
+    >
+      {/* Top rule fills when this capability is the active one */}
+      <span className="absolute inset-x-0 top-0 h-px bg-[var(--ui-border-strong)]" />
+      <motion.span
+        className="absolute inset-x-0 top-0 h-0.5 origin-left bg-[var(--ui-accent)]"
+        initial={false}
+        animate={{ scaleX: active ? 1 : 0 }}
+        transition={{ duration: reduceMotion ? 0 : 0.5, ease: EASE }}
+      />
+
+      <motion.div
+        initial={false}
+        animate={{ opacity: active ? 1 : 0.55 }}
+        transition={{ duration: 0.3 }}
+        className="group-hover:!opacity-100"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <span className="flex items-center gap-2.5">
+            <span className="font-mono text-[11px] tabular-nums text-[var(--ui-subtle)]">0{index + 1}</span>
+            <Icon
+              className={`h-4 w-4 transition-colors duration-300 ${active ? 'text-[var(--ui-accent)]' : 'text-[var(--ui-subtle)]'}`}
+              strokeWidth={1.75}
+            />
+          </span>
+          <span className="font-mono text-[10px] text-[var(--ui-subtle)]">{cap.page}</span>
+        </div>
+        <h3 className="mt-3 text-base font-medium text-[var(--ui-text)]">{cap.title}</h3>
+        <p className="mt-1 text-sm leading-6 text-[var(--ui-muted)]">{cap.text}</p>
+
+        <AnimatePresence initial={false}>
+          {active && (
+            <motion.ul
+              initial={reduceMotion ? false : { opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={reduceMotion ? undefined : { opacity: 0, height: 0 }}
+              transition={{ duration: 0.35, ease: EASE }}
+              className="overflow-hidden"
+            >
+              {capabilityDetails[index].map((line, i) => (
+                <motion.li
+                  key={line}
+                  initial={reduceMotion ? false : { opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3, delay: 0.1 + i * 0.07, ease: EASE }}
+                  className="flex gap-2 pt-2.5 text-sm leading-5 text-[var(--ui-text)] first:pt-4"
+                >
+                  <IconLandingCheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ui-accent)]" strokeWidth={1.75} />
+                  {line}
+                </motion.li>
+              ))}
+            </motion.ul>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </motion.button>
+  );
+}
+
+function CapabilitySection() {
+  const wide = useIsWide();
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: trackRef, offset: ['start start', 'end end'] });
+  const { scrollYProgress: gridProgress } = useScroll({ target: gridRef, offset: ['start 0.8', 'end 0.45'] });
+  const step = (p: number) => Math.min(capabilities.length - 1, Math.max(0, Math.floor(p * capabilities.length)));
+
+  /* Wide screens: the section pins and scrolling steps through the four.
+     Narrower screens: the highlight follows scroll progress through the grid. */
+  useMotionValueEvent(scrollYProgress, 'change', (p) => {
+    if (wide) setActive(step(p));
+  });
+  useMotionValueEvent(gridProgress, 'change', (p) => {
+    if (!wide) setActive(step(p));
+  });
+
+  return (
+    <div ref={trackRef} className="xl:h-[220vh]">
+      <div className="xl:sticky xl:top-16 xl:flex xl:min-h-[calc(100vh-4rem)] xl:items-center">
+        <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <SectionHeading
+              eyebrow="Platform capabilities"
+              title="Built for project delivery."
+              description="A focused set of tools for planning, risk and follow-through."
+            />
+            {/* Progress through the four, wide screens only */}
+            <div className="hidden items-center gap-3 xl:flex" aria-hidden="true">
+              <span className="font-mono text-xs tabular-nums text-[var(--ui-subtle)]">
+                0{active + 1} / 0{capabilities.length}
+              </span>
+              <span className="relative block h-0.5 w-32 overflow-hidden rounded-full bg-[var(--ui-surface-sunken)]">
+                <motion.span
+                  className="absolute inset-0 origin-left bg-[var(--ui-accent)]"
+                  style={{ scaleX: scrollYProgress }}
+                />
+              </span>
+            </div>
+          </div>
+
+          <div ref={gridRef} className="mt-10 grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2 xl:grid-cols-4 xl:items-start">
+            {capabilities.map((cap, i) => (
+              <CapabilityTile
+                key={cap.title}
+                index={i}
+                active={active === i}
+                onActivate={setActive}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Content                                                             */
+/* ------------------------------------------------------------------ */
+
+const trust = [
+  {
+    icon: IconLandingTrustAccess,
+    title: 'Access and approval',
+    text: 'Server-checked permissions. Managers approve consequential changes.',
+  },
+  {
+    icon: IconLandingTrustSignals,
+    title: 'Transparent signals',
+    text: 'Uses reported updates and work context, not device surveillance.',
+  },
+  {
+    icon: IconLandingTrustValidation,
+    title: 'Validated suggestions',
+    text: 'Checks proposed changes and flags missing data instead of guessing.',
+  },
+];
+
+const faqs = [
+  {
+    question: 'How does project risk detection work?',
+    answer:
+      'It scores schedule variance, blockers, dependencies and update freshness, then shows the tasks behind each signal.',
+  },
+  {
+    question: 'What does the AI recovery planner do?',
+    answer: 'It suggests and validates recovery actions, then shows a manager the schedule impact for review.',
+  },
+  {
+    question: 'Can AI change a task without permission?',
+    answer: 'No. Consequential changes require manager approval and are validated by the server.',
+  },
+  {
+    question: 'Is my work being monitored?',
+    answer: 'No. It uses reported updates and work context, not device surveillance.',
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/* Page                                                                */
+/* ------------------------------------------------------------------ */
+
 export const LandingPage = () => {
-  const [activeTab, setActiveTab] = useState<PreviewTab>('overview');
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
   const reduceMotion = useReducedMotion();
   const { user, homePath } = useAuth();
-  // Server-decided home: Admin console, Manager or Employee workspace.
   const workspacePath = homePath;
 
   return (
-    <main className="landing-page min-h-screen overflow-hidden bg-[#100B1D] text-[#FAF8FF] selection:bg-violet-400/30">
+    <main className="min-h-screen bg-[var(--ui-canvas)] text-[var(--ui-text)]">
       <Navbar />
 
       {/* HERO */}
-      <section className="relative isolate overflow-hidden bg-[#100B1D]">
-        <GlowOrb className="-right-32 -top-20 h-96 w-96 bg-violet-600/30" duration={12} />
-        <GlowOrb className="-bottom-36 left-[15%] h-80 w-80 bg-fuchsia-600/20" duration={15} />
-        <GlowOrb className="right-[35%] top-[35%] h-64 w-64 bg-indigo-500/15" duration={10} />
-
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_1px_1px,rgba(226,210,255,.09)_1px,transparent_0)] [background-size:27px_27px]" />
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-transparent to-[#100B1D]" />
-
-        <div className="mx-auto grid max-w-7xl items-center gap-16 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[.92fr_1.08fr] lg:gap-12 lg:py-28">
+      <section className="border-b border-[var(--ui-border)]">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-5 pb-12 pt-10 sm:px-8 sm:pb-16 sm:pt-16 lg:pb-20 lg:pt-20 xl:grid-cols-[0.8fr_1.2fr] xl:gap-14">
           <motion.div
-            initial={reduceMotion ? false : 'hidden'}
-            animate="visible"
-            variants={reveal}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: EASE }}
+            className="min-w-0"
           >
-            <Eyebrow>Project intelligence, reimagined</Eyebrow>
-
-            <h1 className="mt-7 text-4xl font-semibold leading-[1.06] tracking-[-.055em] sm:text-6xl lg:text-[4.5rem]">
-              See project risks.
-              <span className="relative mt-2 block pb-2 text-transparent bg-clip-text bg-gradient-to-r from-[#F1E9FF] via-[#BCA4FF] to-[#8B5CF6]">
-                Act before delays.
-                <motion.span
-                  aria-hidden="true"
-                  animate={reduceMotion ? undefined : { opacity: [0.2, 0.65, 0.2], scaleX: [0.7, 1, 0.7] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute -bottom-1 left-0 h-[2px] w-3/4 origin-left bg-gradient-to-r from-violet-400 to-transparent"
-                />
-              </span>
+            <p className="font-mono text-xs font-medium text-[var(--ui-accent)]">Plan · detect · recover</p>
+            <h1 className="mt-3 text-[2.25rem] font-medium leading-[1.06] tracking-[-0.03em] text-[var(--ui-text)] sm:text-5xl lg:text-[3.25rem]">
+              See project risks before delays hit
             </h1>
-
-            <p className="mt-7 max-w-xl text-base leading-8 text-[#B7ADC9] sm:text-lg">
-              Bring project execution, team capacity, and delivery risks into one intelligent workspace. Understand what is happening, why it matters, and what your team can do next.
+            <p className="mt-4 max-w-lg text-base leading-7 text-[var(--ui-muted)]">
+              Track progress, understand delivery risks, and review recovery plans in one workspace.
             </p>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link
-                to={user ? workspacePath : '/signup'}
-                className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-violet-400 to-[#A78BFA] px-6 py-3.5 text-sm font-bold text-[#1C1230] shadow-[0_8px_35px_rgba(139,92,246,.25)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_12px_45px_rgba(139,92,246,.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-300"
-              >
-                <motion.span
-                  aria-hidden="true"
-                  animate={reduceMotion ? undefined : { x: ['-150%', '250%'] }}
-                  transition={{ duration: 3.5, repeat: Infinity, repeatDelay: 1.5, ease: 'linear' }}
-                  className="absolute inset-y-0 w-1/3 skew-x-[-25deg] bg-gradient-to-r from-transparent via-white/35 to-transparent"
-                />
-                <span className="relative">{user ? 'Go to workspace' : 'Get started free'}</span>
-                <IconLandingArrowRight className="relative h-4 w-4 transition-transform group-hover:translate-x-1" />
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link to={user ? workspacePath : '/signup'} className="ui-btn-primary group h-11 whitespace-nowrap px-5">
+                <span>{user ? 'Go to workspace' : 'Get started'}</span>
+                <IconLandingArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} />
               </Link>
-              <a
-                href="#preview"
-                className="group inline-flex items-center justify-center gap-2 rounded-xl border border-violet-200/20 bg-white/[0.035] px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-violet-300/50 hover:bg-violet-300/[0.08]"
-              >
+              <a href="#features" className="ui-btn-secondary h-11 whitespace-nowrap px-5">
                 Explore the platform
-                <IconLandingArrowDownRight className="h-4 w-4 text-violet-300 transition-transform group-hover:translate-x-1 group-hover:translate-y-1" />
+                <IconLandingArrowDownRight className="h-4 w-4 text-[var(--ui-subtle)]" strokeWidth={1.75} />
               </a>
-            </div>
-
-            <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm text-[#B7ADC9]">
-              <span className="flex items-center gap-2"><IconLandingHeroEvidence className="h-4 w-4 text-violet-300" /> Explainable risk signals</span>
-              <span className="flex items-center gap-2"><IconLandingHeroApproval className="h-4 w-4 text-violet-300" /> Manager-approved actions</span>
-            </div>
-
-            <div className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-white/10 pt-6">
-              {[
-                ['01', 'Spot risks earlier'],
-                ['02', 'Inspect evidence'],
-                ['03', 'Plan with control'],
-              ].map(([number, label], i) => (
-                <motion.div
-                  key={number}
-                  initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6 + i * 0.12, duration: 0.5 }}
-                >
-                  <p className="font-mono text-xs text-violet-300">{number}</p>
-                  <p className="mt-2 text-sm leading-5 text-[#B7ADC9]">{label}</p>
-                </motion.div>
-              ))}
+              <InstallAppButton />
             </div>
           </motion.div>
 
-          <DashboardMockup />
-        </div>
-
-        <div className="mx-auto max-w-7xl px-5 pb-10 sm:px-8">
-          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 border-t border-white/[0.07] pt-7 text-xs text-[#827795] sm:justify-between">
-            <span className="flex items-center gap-2"><IconLandingTrustDesign className="h-4 w-4 text-violet-300" /> Explainable by design</span>
-            <span className="flex items-center gap-2"><IconLandingTrustPeople className="h-4 w-4 text-violet-300" /> People stay in control</span>
-            <span className="flex items-center gap-2"><IconLandingTrustData className="h-4 w-4 text-violet-300" /> Grounded in project data</span>
-          </div>
+          <DeliveryRoomDemo />
         </div>
       </section>
 
       {/* THE CHALLENGE */}
-      <section className="relative bg-[#140E23] py-20 sm:py-24">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-300/20 to-transparent" />
+      <section className="border-b border-[var(--ui-border)] bg-[var(--ui-surface)] py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <SectionHeading
             eyebrow="The delivery challenge"
             title="Project delays rarely happen without warning."
-            description="Risks grow when updates, blockers, dependencies, and team availability are scattered across tools. WorkPilot brings those signals together."
+            description="Bring updates, blockers and team capacity together before small issues become delivery delays."
           />
-
-          <div className="grid gap-4 md:grid-cols-3">
-            {[
-              { icon: IconLandingChallengeVisibility, number: '01', title: 'Fragmented visibility', text: 'Task trackers, leave calendars, and progress notes often live separately, hiding the full delivery picture.' },
-              { icon: IconLandingChallengeBlockers, number: '02', title: 'Late blocker discovery', text: 'A blocked prerequisite can stall downstream work before the delay reaches a milestone.' },
-              { icon: IconLandingChallengePlanning, number: '03', title: 'Slow recovery planning', text: 'Managers need to compare dependencies, workloads, and trade-offs before deciding how to recover.' },
-            ].map((item, i) => {
-              const Icon = item.icon;
-              return (
-                <Reveal key={item.number} delay={i * 0.12}>
-                  <motion.article
-                    whileHover={reduceMotion ? undefined : { y: -8, scale: 1.015 }}
-                    className="group h-full rounded-2xl border border-violet-200/[0.1] bg-gradient-to-br from-[#211638] to-[#181126] p-6 transition-colors hover:border-violet-300/30 hover:shadow-[0_20px_60px_rgba(91,33,182,.12)] sm:p-7"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs text-violet-300">{item.number}</span>
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-200/10 bg-violet-300/[0.06] text-violet-300 transition duration-300 group-hover:rotate-6 group-hover:scale-110">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                    </div>
-                    <h3 className="mt-7 text-lg font-semibold text-white">{item.title}</h3>
-                    <p className="mt-3 text-sm leading-7 text-[#B7ADC9]">{item.text}</p>
-                    <div className="mt-6 h-px w-full overflow-hidden bg-white/[0.07]">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        whileInView={{ width: '35%' }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.8, delay: 0.2 + i * 0.1 }}
-                        className="h-full bg-gradient-to-r from-violet-500 to-fuchsia-300"
-                      />
-                    </div>
-                  </motion.article>
-                </Reveal>
-              );
-            })}
+          <div className="-mx-5 mt-8 flex snap-x snap-mandatory scroll-px-5 gap-6 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-10 sm:overflow-visible sm:px-0">
+            {challenges.map((item, index) => (
+              <ChallengeItem key={item.number} item={item} index={index} />
+            ))}
           </div>
         </div>
       </section>
 
       {/* WORKFLOW */}
-      <section className="relative overflow-hidden bg-[#100B1D] py-20 sm:py-24">
-        <GlowOrb className="-left-48 top-1/3 h-96 w-96 bg-indigo-600/15" />
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+      <section className="border-b border-[var(--ui-border)] py-12 sm:py-16">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <SectionHeading
-            eyebrow="The WorkPilot workflow"
-            title="From project updates to confident decisions."
-            description="Structured data helps determine the risk. AI helps formulate a response. People remain accountable for consequential changes."
+            eyebrow="The workflow"
+            title="From updates to clear decisions."
+            description="Structured project signals, explainable risks and manager-reviewed actions."
           />
-
-          <div className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            <div className="pointer-events-none absolute left-[8%] right-[8%] top-6 hidden h-px bg-gradient-to-r from-violet-500/0 via-violet-300/40 to-violet-500/0 lg:block" />
-            {workflow.map((step, i) => {
-              const Icon = step.icon;
-              return (
-                <Reveal key={step.title} delay={i * 0.1}>
-                  <motion.article
-                    whileHover={reduceMotion ? undefined : { y: -7 }}
-                    className="relative h-full rounded-2xl border border-violet-200/10 bg-[#19112B]/90 p-5 transition-colors hover:border-violet-300/35 hover:bg-[#211638]"
-                  >
-                    <motion.div
-                      whileHover={reduceMotion ? undefined : { rotate: 10, scale: 1.08 }}
-                      className="relative z-10 flex h-12 w-12 items-center justify-center rounded-xl border border-violet-300/20 bg-[#211638] text-violet-300 shadow-[0_0_25px_rgba(139,92,246,.12)]"
-                    >
-                      <Icon className="h-5 w-5" />
-                    </motion.div>
-                    <p className="mt-5 font-mono text-[10px] font-bold tracking-widest text-violet-300">STEP 0{i + 1}</p>
-                    <h3 className="mt-3 text-sm font-semibold leading-6 text-white">{step.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-[#A99DBB]">{step.description}</p>
-                  </motion.article>
-                </Reveal>
-              );
-            })}
-          </div>
+          <WorkflowLine />
         </div>
       </section>
 
       {/* FEATURES */}
-      <section id="features" className="relative bg-[#140E23] py-20 sm:py-24">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <SectionHeading
-            eyebrow="Platform capabilities"
-            title="Built for project rigor and explainability."
-            description="A connected toolkit for planning, risk analysis, recovery, and accountable execution."
-          />
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {features.map((feature, i) => {
-              const Icon = feature.icon;
-              return (
-                <Reveal key={feature.title} delay={(i % 4) * 0.07}>
-                  <motion.article
-                    whileHover={reduceMotion ? undefined : { y: -8, scale: 1.015 }}
-                    className="group flex h-full flex-col rounded-2xl border border-violet-200/[0.1] bg-[#1B132B] p-6 transition-colors duration-300 hover:border-violet-300/35 hover:bg-[#211638] hover:shadow-[0_20px_60px_rgba(91,33,182,.13)]"
-                  >
-                    <motion.div
-                      whileHover={reduceMotion ? undefined : { rotate: 8, scale: 1.12 }}
-                      className="flex h-12 w-12 items-center justify-center rounded-xl border border-violet-300/15 bg-gradient-to-br from-violet-400/20 to-indigo-400/10 text-violet-300"
-                    >
-                      <Icon className="h-5 w-5" />
-                    </motion.div>
-                    <h3 className="mt-5 font-semibold text-white">{feature.title}</h3>
-                    <p className="mt-2 flex-1 text-sm leading-7 text-[#B7ADC9]">{feature.description}</p>
-                    <div className="mt-5 flex items-center gap-2 border-t border-white/[0.07] pt-4 text-[9px] font-bold tracking-[.12em] text-violet-300">
-                      <IconLandingDemoApproval className="h-3.5 w-3.5" />
-                      {feature.label}
-                    </div>
-                  </motion.article>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* INTERACTIVE PREVIEW */}
-      <section id="preview" className="relative overflow-hidden bg-[#100B1D] py-20 sm:py-24">
-        <GlowOrb className="-left-40 top-20 h-96 w-96 bg-violet-600/20" />
-        <GlowOrb className="-right-40 bottom-0 h-96 w-96 bg-indigo-600/20" />
-
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-          <SectionHeading
-            centered
-            eyebrow="Platform explorer"
-            title="A clearer view of the work that matters."
-            description="Explore sample screens to see how project visibility, risk signals, and recovery proposals fit together."
-          />
-
-          <div className="mb-6 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Product preview screens">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                id={`preview-tab-${tab.id}`}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                aria-controls="preview-panel"
-                onClick={() => setActiveTab(tab.id)}
-                className={`rounded-xl border px-4 py-2.5 text-sm font-semibold transition duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300 ${
-                  activeTab === tab.id
-                    ? 'border-violet-300/50 bg-violet-300 text-[#1A1030] shadow-[0_0_25px_rgba(167,139,250,.18)]'
-                    : 'border-violet-200/10 bg-white/[0.025] text-[#B7ADC9] hover:border-violet-300/30 hover:text-white'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <div
-            id="preview-panel"
-            role="tabpanel"
-            aria-labelledby={`preview-tab-${activeTab}`}
-            className="mx-auto min-h-[340px] max-w-5xl rounded-2xl border border-violet-200/15 bg-gradient-to-br from-[#211638] to-[#171025] p-4 shadow-[0_25px_90px_rgba(0,0,0,.25)] sm:p-7"
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={activeTab}
-                initial={reduceMotion ? false : { opacity: 0, y: 15, filter: 'blur(4px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={reduceMotion ? undefined : { opacity: 0, y: -8, filter: 'blur(4px)' }}
-                transition={{ duration: 0.3 }}
-              >
-                {activeTab === 'overview' && (
-                  <div className="space-y-5">
-                    <div className="flex flex-col justify-between gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-center">
-                      <div>
-                        <p className="text-lg font-semibold text-white">Enterprise Cloud Migration</p>
-                        <p className="mt-1 text-sm text-[#9287A8]">Sample manager view · 6 total tasks</p>
-                      </div>
-                      <span className="w-fit rounded-full border border-rose-300/20 bg-rose-300/10 px-3 py-1.5 text-xs font-bold text-rose-200">HIGH RISK · 88/100</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                      {[
-                        ['Active tasks', '5'],
-                        ['Completion', '68%'],
-                        ['Active blockers', '1'],
-                        ['Pending leave', '1'],
-                      ].map(([label, value], i) => (
-                        <motion.div
-                          key={label}
-                          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: i * 0.08 }}
-                          className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4"
-                        >
-                          <p className="text-xs text-[#9287A8]">{label}</p>
-                          <p className="mt-2 text-2xl font-semibold text-white">{value}</p>
-                        </motion.div>
-                      ))}
-                    </div>
-                    <div className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
-                      <div className="mb-3 flex flex-wrap justify-between gap-2 text-sm">
-                        <span className="font-medium text-[#E8E0F5]">Illustrative project progress</span>
-                        <span className="font-semibold text-rose-300">Risk needs review</span>
-                      </div>
-                      <div className="flex h-3 overflow-hidden rounded-full bg-white/10">
-                        <motion.div initial={{ width: 0 }} animate={{ width: '45%' }} transition={{ duration: 1 }} className="bg-violet-400" />
-                        <motion.div initial={{ width: 0 }} animate={{ width: '23%' }} transition={{ duration: 1, delay: .15 }} className="bg-sky-300" />
-                        <motion.div initial={{ width: 0 }} animate={{ width: '12%' }} transition={{ duration: 1, delay: .3 }} className="bg-rose-400" />
-                        <motion.div initial={{ width: 0 }} animate={{ width: '20%' }} transition={{ duration: 1, delay: .45 }} className="bg-[#655775]" />
-                      </div>
-                      <div className="mt-3 flex flex-wrap gap-4 text-xs text-[#9287A8]">
-                        <span>Completed</span><span>In progress</span><span>Blocked</span><span>Remaining</span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {activeTab === 'tasks' && (
-                  <div className="grid gap-4 md:grid-cols-3">
-                    {[
-                      { title: 'To do', color: 'text-[#B7ADC9]', tasks: [['#4 · Critical', 'Risk engine event streaming', '36 hours estimated'], ['#6 · High', 'End-to-end security testing', '16 hours estimated']] },
-                      { title: 'In progress', color: 'text-sky-300', tasks: [['#2 · High', 'Database schema', '75% complete'], ['#5 · Medium', 'Executive dashboard UI', '30% complete']] },
-                      { title: 'Blocked', color: 'text-rose-300', tasks: [['#3 · Critical', 'Authentication and SSO', 'Waiting on credentials']] },
-                    ].map((column, i) => (
-                      <div key={column.title} className="rounded-xl border border-white/10 bg-black/10 p-3">
-                        <p className={`mb-3 text-xs font-bold uppercase tracking-wider ${column.color}`}>{column.title} ({column.tasks.length})</p>
-                        <div className="space-y-3">
-                          {column.tasks.map(([id, title, detail], j) => (
-                            <motion.div
-                              key={id}
-                              initial={reduceMotion ? false : { opacity: 0, x: 12 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: i * .1 + j * .08 }}
-                              whileHover={reduceMotion ? undefined : { x: 3 }}
-                              className="rounded-lg border border-white/[0.08] bg-[#160F25] p-3"
-                            >
-                              <p className="text-[10px] font-semibold text-[#827795]">{id}</p>
-                              <p className="mt-1 text-sm font-semibold text-[#F5F0FF]">{title}</p>
-                              <p className="mt-2 text-xs leading-5 text-[#9287A8]">{detail}</p>
-                            </motion.div>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {activeTab === 'risk' && (
-                  <div className="space-y-4">
-                    <div className="flex items-start gap-3 rounded-xl border border-rose-300/20 bg-rose-400/[0.07] p-4">
-                      <IconLandingExampleRisk className="mt-1 h-5 w-5 shrink-0 text-rose-300" />
-                      <div>
-                        <h3 className="font-semibold text-rose-100">High delivery risk · Sample score 88/100</h3>
-                        <p className="mt-1 text-sm leading-6 text-[#B7ADC9]">This illustrative scenario contains signals that require manager review.</p>
-                      </div>
-                    </div>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      {[
-                        ['ACTIVE_BLOCKER', 'Active blocker', 'A blocked task may prevent a dependent task from progressing.'],
-                        ['LEAVE_CONFLICT', 'Capacity conflict', 'An assignment may overlap with an approved absence.'],
-                        ['SCHEDULE_SLACK', 'Limited schedule slack', 'The milestone has less remaining buffer than planned.'],
-                        ['DATA_QUALITY', 'Evidence check', 'Risk results depend on accurate estimates and current updates.'],
-                      ].map(([rule, title, detail], i) => (
-                        <motion.div key={rule} initial={reduceMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .08 }} className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
-                          <p className="font-mono text-[10px] text-violet-300">{rule}</p>
-                          <h4 className="mt-2 text-sm font-semibold text-white">{title}</h4>
-                          <p className="mt-1 text-sm leading-6 text-[#A99DBB]">{detail}</p>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {activeTab === 'recovery' && (
-                  <div className="space-y-4">
-                    <div className="rounded-xl border border-violet-300/20 bg-violet-400/[0.07] p-4">
-                      <div className="flex items-center gap-2 font-semibold text-violet-100"><IconLandingExampleRecovery className="h-5 w-5" /> Recovery proposal · Demo</div>
-                      <p className="mt-2 text-sm leading-6 text-[#B7ADC9]">Illustrative suggestions for a manager to review. This preview does not modify any task.</p>
-                    </div>
-                    {[
-                      ['01', 'Review reassignment', 'Check whether another available team member has the required skills and capacity.'],
-                      ['02', 'Resolve the blocker', 'Identify the prerequisite preventing downstream work from progressing.'],
-                      ['03', 'Reassess the milestone', 'Compare remaining effort with available schedule slack.'],
-                    ].map(([number, title, detail], i) => (
-                      <motion.div key={number} initial={reduceMotion ? false : { opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * .1 }} className="flex gap-4 rounded-xl border border-white/10 bg-white/[0.025] p-4">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-400/15 font-mono text-xs font-bold text-violet-200">{number}</span>
-                        <div><h3 className="text-sm font-semibold text-white">{title}</h3><p className="mt-1 text-sm leading-6 text-[#A99DBB]">{detail}</p></div>
-                      </motion.div>
-                    ))}
-                    <p className="text-xs text-[#827795]">Manager approval required before consequential changes.</p>
-                  </div>
-                )}
-
-                {activeTab === 'leave' && (
-                  <div className="space-y-4">
-                    {[
-                      { initials: 'MC', name: 'Marcus Chen', role: 'Lead Cloud Systems Architect', status: 'Sample: leave scheduled', color: 'border-amber-300/20 bg-amber-300/10 text-amber-200' },
-                      { initials: 'ER', name: 'Elena Rostova', role: 'Senior Full-Stack Engineer', status: 'Sample: capacity available', color: 'border-emerald-300/20 bg-emerald-300/10 text-emerald-200' },
-                    ].map((person, i) => (
-                      <motion.div key={person.name} initial={reduceMotion ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * .1 }} className="flex flex-col justify-between gap-4 rounded-xl border border-white/10 p-4 sm:flex-row sm:items-center">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-11 w-11 items-center justify-center rounded-full border border-violet-300/20 bg-violet-400/10 font-semibold text-violet-200">{person.initials}</div>
-                          <div><h3 className="font-semibold text-white">{person.name}</h3><p className="mt-1 text-sm text-[#9287A8]">{person.role}</p></div>
-                        </div>
-                        <span className={`inline-flex w-fit rounded-full border px-3 py-1.5 text-xs font-semibold ${person.color}`}>{person.status}</span>
-                      </motion.div>
-                    ))}
-                    <p className="text-xs leading-5 text-[#827795]">Sample statuses only. Live capacity should come from approved leave, allocations, and the working calendar.</p>
-                  </div>
-                )}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          <p className="mt-4 text-center text-xs text-[#827795]">Demo interface · Values are illustrative, not live metrics.</p>
-        </div>
+      <section id="features" className="scroll-mt-20 overflow-x-clip border-b border-[var(--ui-border)] bg-[var(--ui-surface)] py-12 sm:py-16">
+        <span id="preview" className="block scroll-mt-20" aria-hidden="true" />
+        <CapabilitySection />
       </section>
 
       {/* RESPONSIBLE AI */}
-      <section id="security" className="relative bg-[#140E23] py-20 sm:py-24">
+      <section id="security" className="scroll-mt-20 border-b border-[var(--ui-border)] py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <SectionHeading
-            eyebrow="Responsible project intelligence"
-            title="AI assistance. Human accountability."
-            description="Make recommendations inspectable, restrict access by role, and keep consequential project changes under authorized human control."
-          />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              { icon: IconLandingTrustAccess, title: 'Backend-enforced access', text: 'Authenticate requests and enforce role and project permissions on the server.' },
-              { icon: IconLandingTrustValidation, title: 'Validated AI proposals', text: 'Validate proposal schemas, task IDs, assignees, and constraints before review.' },
-              { icon: IconLandingTrustApproval, title: 'Human approval gate', text: 'Require authorized approval before consequential schedule or assignment changes.' },
-              { icon: IconLandingTrustSignals, title: 'Transparent work signals', text: 'Use project progress and reported blockers rather than intrusive device surveillance.' },
-              { icon: IconLandingTrustDataQuality, title: 'Missing-data awareness', text: 'Identify incomplete estimates and stale inputs instead of presenting unsupported predictions.' },
-              { icon: IconLandingTrustWorkflows, title: 'Resilient workflows', text: 'Keep core project features independent of optional LLM services where possible.' },
-            ].map((item, i) => {
+          <SectionHeading eyebrow="Built for trust" title="Useful AI. Human decisions." />
+          <div className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-3">
+            {trust.map((item, i) => {
               const Icon = item.icon;
               return (
-                <Reveal key={item.title} delay={(i % 3) * .08}>
-                  <motion.article whileHover={reduceMotion ? undefined : { y: -5 }} className="h-full rounded-2xl border border-violet-200/10 bg-[#1B132B] p-6 transition-colors hover:border-violet-300/30 hover:bg-[#211638]">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-violet-300/15 bg-violet-400/10 text-violet-300"><Icon className="h-5 w-5" /></div>
-                    <h3 className="mt-4 font-semibold text-white">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-7 text-[#B7ADC9]">{item.text}</p>
-                  </motion.article>
+                <Reveal key={item.title} delay={i * 0.08}>
+                  <div className="group flex items-start gap-3">
+                    <Icon
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ui-subtle)] transition-colors group-hover:text-[var(--ui-accent)]"
+                      strokeWidth={1.75}
+                    />
+                    <div>
+                      <h3 className="text-sm font-medium text-[var(--ui-text)]">{item.title}</h3>
+                      <p className="mt-1 text-sm leading-6 text-[var(--ui-muted)]">{item.text}</p>
+                    </div>
+                  </div>
                 </Reveal>
               );
             })}
@@ -859,34 +1076,27 @@ export const LandingPage = () => {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="relative bg-[#100B1D] py-20 sm:py-24">
-        <div className="mx-auto max-w-4xl px-5 sm:px-8">
-          <Reveal className="mb-10 text-center">
-            <motion.div whileHover={reduceMotion ? undefined : { rotate: 12, scale: 1.05 }} className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-violet-200/15 bg-[#211638] text-violet-300">
-              <IconLandingCircleHelp className="h-5 w-5" />
-            </motion.div>
-            <p className="mt-4 text-xs font-bold uppercase tracking-[.2em] text-violet-300">Frequently asked questions</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Everything you need to know.</h2>
-          </Reveal>
-
-          <div className="space-y-3">
+      <section id="faq" className="scroll-mt-20 border-b border-[var(--ui-border)] bg-[var(--ui-surface)] py-12 sm:py-16">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-5 sm:px-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-12">
+          <SectionHeading eyebrow="FAQ" title="A few things to know" />
+          <div className="divide-y divide-[var(--ui-border)] border-y border-[var(--ui-border)]">
             {faqs.map((faq, i) => {
               const isOpen = openFaq === i;
               const answerId = `faq-answer-${i}`;
-
               return (
-                <div key={faq.question} className={`overflow-hidden rounded-xl border bg-[#19112B] transition-colors ${isOpen ? 'border-violet-300/30' : 'border-violet-200/10'}`}>
+                <div key={faq.question}>
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : i)}
                     aria-expanded={isOpen}
                     aria-controls={answerId}
-                    className="flex w-full items-center justify-between gap-4 p-4 text-left text-sm font-semibold text-white transition hover:text-violet-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300 sm:p-5 sm:text-base"
+                    className="flex w-full items-center justify-between gap-4 py-4 text-left text-sm font-medium text-[var(--ui-text)] transition-colors hover:text-[var(--ui-accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-accent)] sm:text-base"
                   >
                     <span>{faq.question}</span>
-                    <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: .25 }} className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${isOpen ? 'bg-violet-400/15 text-violet-200' : 'bg-white/[0.04] text-[#9287A8]'}`}>
-                      <IconLandingChevronDown className="h-4 w-4" />
-                    </motion.span>
+                    <IconLandingChevronDown
+                      className={`h-4 w-4 shrink-0 text-[var(--ui-subtle)] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                      strokeWidth={1.75}
+                    />
                   </button>
                   <AnimatePresence initial={false}>
                     {isOpen && (
@@ -895,12 +1105,10 @@ export const LandingPage = () => {
                         initial={reduceMotion ? false : { height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={reduceMotion ? undefined : { height: 0, opacity: 0 }}
-                        transition={{ duration: .3, ease: 'easeInOut' }}
+                        transition={{ duration: 0.2, ease: EASE }}
                         className="overflow-hidden"
                       >
-                        <div className="border-t border-white/[0.07] px-4 pb-5 pt-4 text-sm leading-7 text-[#B7ADC9] sm:px-5">
-                          {faq.answer}
-                        </div>
+                        <p className="pb-4 pr-8 text-sm leading-6 text-[var(--ui-muted)]">{faq.answer}</p>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -912,39 +1120,28 @@ export const LandingPage = () => {
       </section>
 
       {/* FINAL CTA */}
-      <section className="relative isolate overflow-hidden border-t border-violet-300/10 bg-[#140E23] py-20 sm:py-28">
-        <GlowOrb className="-right-20 -top-20 h-80 w-80 bg-violet-600/25" />
-        <GlowOrb className="-bottom-28 -left-20 h-80 w-80 bg-indigo-600/20" />
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_1px_1px,rgba(226,210,255,.07)_1px,transparent_0)] [background-size:26px_26px]" />
-
-        <Reveal className="relative mx-auto max-w-5xl px-5 text-center sm:px-8">
-          <motion.div
-            animate={reduceMotion ? undefined : { y: [0, -5, 0], rotate: [0, 3, -3, 0] }}
-            transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-            className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-violet-200/20 bg-violet-400/10 text-violet-300 shadow-[0_0_35px_rgba(139,92,246,.18)]"
-          >
-            <IconLandingZap className="h-6 w-6" />
-          </motion.div>
-
-          <p className="mt-6 text-xs font-bold uppercase tracking-[.22em] text-violet-300">Ready to move forward?</p>
-          <h2 className="mt-4 text-3xl font-semibold tracking-[-.04em] text-white sm:text-5xl lg:text-6xl">
-            Make your next project
-            <span className="mt-2 block bg-gradient-to-r from-[#F1E9FF] via-[#BCA4FF] to-[#8B5CF6] bg-clip-text text-transparent">easier to steer.</span>
-          </h2>
-          <p className="mx-auto mt-5 max-w-2xl leading-8 text-[#B7ADC9] sm:text-lg">
-            Bring project execution and delivery risk into one view. Give your team the context to act earlier and the control to act responsibly.
-          </p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link to={user ? workspacePath : '/signup'} className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-400 to-[#C4B5FD] px-7 py-3.5 text-sm font-bold text-[#211638] shadow-[0_8px_35px_rgba(139,92,246,.2)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_12px_45px_rgba(139,92,246,.35)]">
-              {user ? 'Go to workspace' : 'Get started free'} <IconLandingArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+      <section className="py-12 sm:py-16">
+        <Reveal className="mx-auto flex max-w-7xl flex-col gap-6 px-5 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--ui-text)] sm:text-3xl">
+              Plan smarter. Detect risks earlier. Recover faster.
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--ui-muted)] sm:text-base">
+              Bring your team’s work into one clear view.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link to={user ? workspacePath : '/signup'} className="ui-btn-primary group h-11 px-6">
+              {user ? 'Go to workspace' : 'Get started'}
+              <IconLandingArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} />
             </Link>
             {!user && (
-              <Link to="/login" className="inline-flex items-center justify-center gap-2 rounded-xl border border-violet-200/20 bg-white/[0.035] px-7 py-3.5 text-sm font-semibold text-white transition hover:-translate-y-1 hover:border-violet-300/40 hover:bg-violet-300/[0.06]">
-                Sign in <IconLandingMoveUpRight className="h-4 w-4" />
+              <Link to="/login" className="ui-btn-secondary h-11 px-6">
+                Sign in
+                <IconLandingMoveUpRight className="h-4 w-4 text-[var(--ui-subtle)]" strokeWidth={1.75} />
               </Link>
             )}
           </div>
-          <p className="mt-6 text-xs text-[#827795]">Project intelligence with transparent signals and human-controlled decisions.</p>
         </Reveal>
       </section>
 
