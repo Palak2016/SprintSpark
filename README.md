@@ -17,6 +17,10 @@ authentication-to-recovery code walkthrough, see the
 > **Team Size:** 4 Members  
 > **Primary Stack:** React, FastAPI, PostgreSQL, Python, LangGraph
 
+### 🔗 Project Links
+- 🌐 Live Application: https://workpilot-nine.vercel.app
+- ⚙️ Backend API: https://sprintspark.onrender.com
+
 ## 🔴 Problem Statement
 
 Traditional project management systems primarily focus on task assignment, progress tracking, and deadline management. However, teams frequently face problems that basic project tracking alone cannot adequately address.
